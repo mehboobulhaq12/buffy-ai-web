@@ -1,0 +1,219 @@
+import { useReducer, useCallback, useState } from 'react';
+import { ChatMessage, ChatState, ChatAction } from '@/types/chat';
+import { toast } from '@/hooks/use-toast';
+
+// Generate session ID once per hook instance
+const generateSessionId = () => crypto.randomUUID();
+
+const initialState: ChatState = {
+  messages: [],
+  isLoading: false,
+  error: null,
+  retryCount: 0,
+  retryCountdown: 0
+};
+
+function chatReducer(state: ChatState, action: ChatAction): ChatState {
+  switch (action.type) {
+    case 'ADD_MESSAGE':
+      return {
+        ...state,
+        messages: [...state.messages, action.payload],
+        isLoading: false,
+        error: null
+      };
+    case 'SET_LOADING':
+      return { ...state, isLoading: action.payload };
+    case 'SET_ERROR':
+      return { ...state, error: action.payload, isLoading: false };
+    case 'SET_RETRY_COUNT':
+      return { ...state, retryCount: action.payload };
+    case 'SET_RETRY_COUNTDOWN':
+      return { ...state, retryCountdown: action.payload };
+    case 'CLEAR_CHAT':
+      return { ...initialState };
+    case 'START_TYPING':
+      return {
+        ...state,
+        messages: [...state.messages, {
+          id: 'typing',
+          from: 'buffy',
+          message: '',
+          timestamp: new Date(),
+          isTyping: true
+        }]
+      };
+    case 'STOP_TYPING':
+      return {
+        ...state,
+        messages: state.messages.filter(msg => msg.id !== 'typing')
+      };
+    default:
+      return state;
+  }
+}
+
+const WEBHOOK_URL = 'https://n8n.srv909843.hstgr.cloud/webhook/buffy-chatbot';
+const MAX_RETRIES = 3;
+
+export function useChat() {
+  const [state, dispatch] = useReducer(chatReducer, initialState);
+  const [sessionId, setSessionId] = useState(generateSessionId);
+
+  const sendMessage = useCallback(async (message: string) => {
+    if (!message.trim()) return;
+
+    // Add user message
+    const userMessage: ChatMessage = {
+      id: Date.now().toString(),
+      from: 'user',
+      message,
+      timestamp: new Date()
+    };
+    dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
+
+    // Start loading and typing
+    dispatch({ type: 'SET_LOADING', payload: true });
+    dispatch({ type: 'START_TYPING' });
+
+    const attemptSend = async (retryCount: number): Promise<void> => {
+      try {
+        const payload = {
+          from: 'user',
+          message: message,
+          sessionId: sessionId
+        };
+
+        console.log('🚀 Sending to n8n webhook:', {
+          url: WEBHOOK_URL,
+          payload,
+          retryCount
+        });
+
+        const response = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload)
+        });
+
+        console.log('📡 n8n Response:', {
+          status: response.status,
+          statusText: response.statusText,
+          headers: Object.fromEntries(response.headers.entries())
+        });
+
+        // Handle response - n8n webhooks might return different status codes
+        const responseText = await response.text();
+        console.log('💬 n8n Response Data:', responseText);
+        
+        // Check if we have actual response data or if it's an error
+        if (!response.ok && !responseText) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        // Parse the JSON response and extract the message
+        let displayMessage = "Message received. Analysis in progress...";
+        try {
+          const parsedResponse = JSON.parse(responseText);
+          if (Array.isArray(parsedResponse) && parsedResponse[0]?.output) {
+            displayMessage = parsedResponse[0].output;
+          } else if (parsedResponse.output) {
+            displayMessage = parsedResponse.output;
+          } else {
+            displayMessage = responseText;
+          }
+        } catch (parseError) {
+          // If parsing fails, use the raw response
+          displayMessage = responseText;
+        }
+        
+        // Stop typing and add BUFFY response
+        dispatch({ type: 'STOP_TYPING' });
+        const buffyMessage: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          from: 'buffy',
+          message: displayMessage,
+          timestamp: new Date()
+        };
+        dispatch({ type: 'ADD_MESSAGE', payload: buffyMessage });
+        dispatch({ type: 'SET_RETRY_COUNT', payload: 0 });
+
+      } catch (error) {
+        console.error('Webhook error:', error);
+        
+        if (retryCount < MAX_RETRIES) {
+          const nextRetry = retryCount + 1;
+          const delay = Math.pow(2, retryCount) * 1000; // Exponential backoff
+          
+          dispatch({ type: 'SET_RETRY_COUNT', payload: nextRetry });
+          
+          // Show countdown
+          let countdown = Math.ceil(delay / 1000);
+          dispatch({ type: 'SET_RETRY_COUNTDOWN', payload: countdown });
+          
+          const countdownInterval = setInterval(() => {
+            countdown--;
+            dispatch({ type: 'SET_RETRY_COUNTDOWN', payload: countdown });
+            if (countdown <= 0) {
+              clearInterval(countdownInterval);
+            }
+          }, 1000);
+
+          setTimeout(() => {
+            attemptSend(nextRetry);
+          }, delay);
+        } else {
+          dispatch({ type: 'STOP_TYPING' });
+          dispatch({ type: 'SET_ERROR', payload: 'n8n unreachable. Try again later.' });
+          dispatch({ type: 'SET_RETRY_COUNT', payload: 0 });
+          
+          toast({
+            title: "Connection Failed",
+            description: "Unable to reach BUFFY. Please try again later.",
+            variant: "destructive"
+          });
+        }
+      }
+    };
+
+    await attemptSend(state.retryCount);
+  }, [state.retryCount]);
+
+  const clearChat = useCallback(() => {
+    dispatch({ type: 'CLEAR_CHAT' });
+    setSessionId(generateSessionId()); // Generate new session ID on clear
+  }, []);
+
+  const exportChat = useCallback(() => {
+    const chatLog = state.messages
+      .filter(msg => !msg.isTyping)
+      .map(msg => `[${msg.timestamp.toLocaleTimeString()}] ${msg.from.toUpperCase()}: ${msg.message}`)
+      .join('\n\n');
+    
+    const blob = new Blob([`BUFFY Validation Session\n${'='.repeat(50)}\n\n${chatLog}`], { 
+      type: 'text/plain' 
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `buffy-session-${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Export Complete",
+      description: "Chat session exported successfully."
+    });
+  }, [state.messages]);
+
+  return {
+    ...state,
+    sendMessage,
+    clearChat,
+    exportChat
+  };
+}

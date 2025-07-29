@@ -1,0 +1,261 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-image: none !important;
+    background: hsl(var(--background)) !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  html {
+    background: hsl(var(--background)) !important;
+    background-image: none !important;
+  }
+  #root {
+    background: hsl(var(--background)) !important;
+    background-image: none !important;
+  }
+    :root {
+    --background: 225 15% 6%;  /* #0F111A */
+    --foreground: 210 17% 89%;  /* #E2E8F0 */
+
+    --card: 224 19% 9%;  /* #12161E */
+    --card-foreground: 210 17% 89%;  /* #E2E8F0 */
+
+    --popover: 224 19% 9%;  /* #12161E */
+    --popover-foreground: 210 17% 89%;  /* #E2E8F0 */
+
+    --primary: 217 91% 60%;  /* #3B82F6 */
+    --primary-foreground: 210 17% 89%;  /* #E2E8F0 */
+
+    --secondary: 215 25% 17%;  /* #1E293B */
+    --secondary-foreground: 210 17% 89%;  /* #E2E8F0 */
+
+    --muted: 215 25% 17%;  /* #1E293B */
+    --muted-foreground: 208 15% 63%;  /* #A0AEC0 */
+
+    --accent: 217 91% 60%;  /* #3B82F6 */
+    --accent-foreground: 210 17% 89%;  /* #E2E8F0 */
+
+    --destructive: 0 73% 41%;  /* #DC2626 */
+    --destructive-foreground: 210 17% 89%;  /* #E2E8F0 */
+
+    --border: 215 25% 17%;  /* #1E293B */
+    --input: 220 25% 16%;  /* #1A202C */
+    --ring: 217 91% 60%;  /* #3B82F6 */
+
+    /* BUFFY Custom Colors */
+    --sidebar-bg: 224 19% 9%;  /* #12161E */
+    --chat-bg: 225 23% 15%;  /* #181F33 to #20293D gradient */
+    --chat-bg-end: 222 27% 18%;  /* #20293D */
+    --neon-violet: 262 52% 70%;  /* #9F7AEA */
+    --neon-pink: 322 84% 68%;  /* #ED64A6 */
+    --neon-blue: 199 89% 70%;  /* #63B3ED */
+    --glow-primary: 262 83% 58%;  /* #805AD5 */
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+
+/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+@layer components {
+  /* BUFFY Components */
+  .buffy-header {
+    @apply font-pixel text-2xl md:text-4xl text-primary;
+    font-family: 'Press Start 2P', monospace;
+    text-shadow: 0 0 20px hsl(var(--glow-primary));
+  }
+  
+  .buffy-subtitle {
+    @apply text-muted-foreground text-sm md:text-base font-mono;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  
+  .chat-bubble-user {
+    @apply bg-secondary text-secondary-foreground rounded-2xl px-4 py-3 ml-auto max-w-[80%];
+    box-shadow: 0 0 12px hsl(var(--primary) / 0.3);
+    border: 1px solid hsl(var(--primary) / 0.2);
+  }
+  
+  .chat-bubble-bot {
+    @apply text-card-foreground rounded-2xl px-4 py-3 mr-auto max-w-[85%];
+    background: linear-gradient(135deg, hsl(var(--chat-bg)), hsl(var(--chat-bg-end)));
+    box-shadow: 0 0 20px hsl(var(--glow-primary) / 0.4);
+    border: 1px solid hsl(var(--neon-violet) / 0.3);
+  }
+  
+  .sidebar-button {
+    @apply w-full px-4 py-3 text-left rounded-lg bg-card/50 hover:bg-card transition-all duration-200;
+    border: 1px solid hsl(var(--border));
+  }
+  
+  .sidebar-button:hover {
+    box-shadow: 0 0 12px hsl(var(--primary) / 0.2);
+    border-color: hsl(var(--primary) / 0.4);
+  }
+  
+  .input-bar {
+    @apply bg-input border border-border rounded-xl px-4 py-3 focus-within:ring-2 focus-within:ring-ring transition-all duration-200;
+  }
+  
+  .input-bar:focus-within {
+    box-shadow: 0 0 16px hsl(var(--ring) / 0.3);
+  }
+  
+  .cosmic-grid {
+    background-image: 
+      linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+    position: relative;
+  }
+  
+  .cosmic-grid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, hsl(var(--glow-primary) / 0.1) 0%, transparent 70%);
+  }
+  
+  .typing-dots {
+    @apply inline-flex space-x-1;
+  }
+  
+  .typing-dot {
+    @apply w-2 h-2 bg-muted-foreground rounded-full animate-pulse;
+    animation: typing 1.4s infinite ease-in-out;
+  }
+  
+  .typing-dot:nth-child(1) { animation-delay: 0s; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  
+  .glow-effect {
+    filter: drop-shadow(0 0 8px hsl(var(--glow-primary)));
+  }
+  
+  .pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite alternate;
+  }
+}
+
+@layer utilities {
+  .font-pixel {
+    font-family: 'Press Start 2P', monospace;
+  }
+  
+  .font-mono {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+}
+
+@keyframes typing {
+  0%, 60%, 100% { 
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% { 
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-glow {
+  0% { filter: drop-shadow(0 0 8px hsl(var(--glow-primary))); }
+  100% { filter: drop-shadow(0 0 16px hsl(var(--glow-primary))); }
+}
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.5);
+}

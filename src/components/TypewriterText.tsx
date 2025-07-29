@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface TypewriterTextProps {
   text: string;
@@ -29,5 +31,11 @@ export function TypewriterText({ text, speed = 30, onComplete }: TypewriterTextP
     setCurrentIndex(0);
   }, [text]);
 
-  return <span>{displayedText}</span>;
+  return (
+    <div className="prose-ol:list-decimal prose-ul:list-disc prose-li:my-1 prose-headings:font-bold">
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+        {displayedText}
+      </ReactMarkdown>
+    </div>
+  );
 }

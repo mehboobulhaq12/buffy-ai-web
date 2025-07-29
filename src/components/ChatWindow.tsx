@@ -12,34 +12,35 @@ export function ChatWindow({ messages, onQuestionClick }: ChatWindowProps) {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const scrollToBottom = () => {
+    const scrollToBottom = (smooth = true) => {
       if (scrollAreaRef.current) {
         const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
         if (viewport) {
           viewport.scrollTo({
             top: viewport.scrollHeight,
-            behavior: 'smooth'
+            behavior: smooth ? 'smooth' : 'auto'
           });
         }
       }
     };
 
-    // Always scroll to bottom when messages change
-    const timeouts: NodeJS.Timeout[] = [];
-    
     if (messages.length > 0) {
-      // Immediate scroll
-      scrollToBottom();
+      // Immediate scroll without animation for instant feedback
+      scrollToBottom(false);
       
-      // Multiple delayed attempts to handle dynamic content
-      [50, 100, 200, 500, 1000].forEach(delay => {
-        timeouts.push(setTimeout(scrollToBottom, delay));
-      });
-    }
+      // Smooth scroll after a brief delay for typewriter effect
+      const smoothScrollTimeout = setTimeout(() => scrollToBottom(true), 100);
+      
+      // Additional scrolls for dynamic content like typewriter
+      const additionalScrolls = [300, 500, 1000].map(delay => 
+        setTimeout(() => scrollToBottom(true), delay)
+      );
 
-    return () => {
-      timeouts.forEach(clearTimeout);
-    };
+      return () => {
+        clearTimeout(smoothScrollTimeout);
+        additionalScrolls.forEach(clearTimeout);
+      };
+    }
   }, [messages]);
 
   return (
@@ -82,22 +83,6 @@ export function ChatWindow({ messages, onQuestionClick }: ChatWindowProps) {
             {messages.map((message, index) => (
               <div key={message.id}>
                 <MessageBubble message={message} />
-                {/* Force scroll after each message renders */}
-                {index === messages.length - 1 && (
-                  <div ref={(el) => {
-                    if (el) {
-                      setTimeout(() => {
-                        const viewport = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
-                        if (viewport) {
-                          viewport.scrollTo({
-                            top: viewport.scrollHeight,
-                            behavior: 'smooth'
-                          });
-                        }
-                      }, 50);
-                    }
-                  }} />
-                )}
               </div>
             ))}
           </div>

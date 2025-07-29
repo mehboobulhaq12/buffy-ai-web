@@ -71,9 +71,9 @@ export function MessageBubble({ message }: MessageBubbleProps) {
         </Tooltip>
       </TooltipProvider>
        <div className="chat-bubble-bot">
-         <div className="prose prose-invert prose-sm max-w-none text-sm lg:text-base">
-           <TypewriterText text={message.message} speed={20} />
-         </div>
+          <div className="prose prose-invert prose-sm max-w-none text-sm lg:text-base prose-ol:list-decimal prose-ul:list-disc prose-li:my-1">
+            <TypewriterText text={message.message} speed={20} />
+          </div>
         <div className="text-xs text-muted-foreground mt-2 opacity-70">
           {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}
         </div>

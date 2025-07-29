@@ -71,7 +71,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
         </Tooltip>
       </TooltipProvider>
        <div className="chat-bubble-bot">
-          <div className="prose prose-invert prose-sm max-w-none text-sm lg:text-base [&_ol]:list-decimal [&_ul]:list-disc [&_li]:my-1 [&_h1]:font-bold [&_h2]:font-bold [&_h3]:font-bold [&_strong]:font-bold">
+          <div className="prose prose-invert prose-sm max-w-none text-sm lg:text-base [&_ol]:list-decimal [&_ol]:ml-4 [&_ul]:list-disc [&_ul]:ml-4 [&_li]:my-1 [&_li]:ml-2 [&_h1]:font-bold [&_h2]:font-bold [&_h3]:font-bold [&_strong]:font-bold [&_strong]:text-primary [&_strong]:bg-primary/10 [&_strong]:px-1 [&_strong]:rounded">
             <TypewriterText text={message.message} speed={20} />
           </div>
         <div className="text-xs text-muted-foreground mt-2 opacity-70">

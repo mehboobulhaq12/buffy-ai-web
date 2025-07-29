@@ -16,29 +16,31 @@ export function ChatWindow({ messages, onQuestionClick }: ChatWindowProps) {
       if (scrollAreaRef.current) {
         const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
         if (viewport) {
+          const maxScroll = viewport.scrollHeight - viewport.clientHeight;
           viewport.scrollTo({
-            top: viewport.scrollHeight,
+            top: maxScroll,
             behavior: smooth ? 'smooth' : 'auto'
           });
         }
       }
     };
 
+    // Always scroll when messages change, including typing indicators
     if (messages.length > 0) {
-      // Immediate scroll without animation for instant feedback
-      scrollToBottom(false);
+      // Multiple scroll attempts to handle dynamic content
+      scrollToBottom(false); // Immediate
       
-      // Smooth scroll after a brief delay for typewriter effect
-      const smoothScrollTimeout = setTimeout(() => scrollToBottom(true), 100);
+      requestAnimationFrame(() => {
+        scrollToBottom(true); // After frame paint
+      });
       
-      // Additional scrolls for dynamic content like typewriter
-      const additionalScrolls = [300, 500, 1000].map(delay => 
+      // Additional scrolls for typewriter and dynamic content
+      const timeouts = [100, 300, 600, 1000, 2000].map(delay => 
         setTimeout(() => scrollToBottom(true), delay)
       );
 
       return () => {
-        clearTimeout(smoothScrollTimeout);
-        additionalScrolls.forEach(clearTimeout);
+        timeouts.forEach(clearTimeout);
       };
     }
   }, [messages]);

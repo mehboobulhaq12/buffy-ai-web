@@ -32,10 +32,8 @@ export function TypewriterText({ text, speed = 30, onComplete }: TypewriterTextP
   }, [text]);
 
   return (
-    <div className="prose-ol:list-decimal prose-ul:list-disc prose-li:my-1 prose-headings:font-bold">
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-        {displayedText}
-      </ReactMarkdown>
-    </div>
+    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+      {displayedText}
+    </ReactMarkdown>
   );
 }

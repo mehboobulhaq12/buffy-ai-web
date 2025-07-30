@@ -12,35 +12,33 @@ export function ChatWindow({ messages, onQuestionClick }: ChatWindowProps) {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const scrollToBottom = (smooth = true) => {
+    const scrollToBottom = () => {
       if (scrollAreaRef.current) {
         const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
         if (viewport) {
-          const maxScroll = viewport.scrollHeight - viewport.clientHeight;
-          viewport.scrollTo({
-            top: maxScroll,
-            behavior: smooth ? 'smooth' : 'auto'
-          });
+          // Force immediate scroll to bottom
+          viewport.scrollTop = viewport.scrollHeight;
         }
       }
     };
 
-    // Always scroll when messages change, including typing indicators
+    // Scroll immediately when messages change
     if (messages.length > 0) {
-      // Multiple scroll attempts to handle dynamic content
-      scrollToBottom(false); // Immediate
+      scrollToBottom();
       
-      requestAnimationFrame(() => {
-        scrollToBottom(true); // After frame paint
-      });
-      
-      // Additional scrolls for typewriter and dynamic content
-      const timeouts = [100, 300, 600, 1000, 2000].map(delay => 
-        setTimeout(() => scrollToBottom(true), delay)
-      );
+      // Additional scroll attempts for dynamic content loading
+      const timer1 = setTimeout(scrollToBottom, 50);
+      const timer2 = setTimeout(scrollToBottom, 150);
+      const timer3 = setTimeout(scrollToBottom, 300);
+      const timer4 = setTimeout(scrollToBottom, 500);
+      const timer5 = setTimeout(scrollToBottom, 1000);
 
       return () => {
-        timeouts.forEach(clearTimeout);
+        clearTimeout(timer1);
+        clearTimeout(timer2);
+        clearTimeout(timer3);
+        clearTimeout(timer4);
+        clearTimeout(timer5);
       };
     }
   }, [messages]);

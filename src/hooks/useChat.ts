@@ -58,7 +58,8 @@ const MAX_RETRIES = 3;
 
 export function useChat() {
   const [state, dispatch] = useReducer(chatReducer, initialState);
-  const [sessionId, setSessionId] = useState(generateSessionId);
+  // Generate a NEW session ID every time the hook is initialized (every page load/component mount)
+  const [sessionId, setSessionId] = useState(() => generateSessionId());
 
   const sendMessage = useCallback(async (message: string) => {
     if (!message.trim()) return;

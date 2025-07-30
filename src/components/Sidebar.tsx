@@ -27,7 +27,11 @@ export function Sidebar({ onNewTest, onExport, chatLogs }: SidebarProps) {
       <div className="p-4 lg:p-6 border-b border-sidebar-border">
         <div className="flex items-center gap-3 mb-3">
           <div className="w-6 h-6 lg:w-8 lg:h-8 bg-primary rounded-md flex items-center justify-center">
-            <span className="text-primary-foreground font-bold text-xs lg:text-sm">E3</span>
+            <img 
+              src="/lovable-uploads/8566f92a-0ed8-4172-a513-0f5c01f31ae9.png" 
+              alt="Effect3 Logo" 
+              className="w-4 h-4 lg:w-5 lg:h-5 object-contain"
+            />
           </div>
           <div>
             <h2 className="font-bold text-sidebar-foreground text-sm lg:text-base">EFFECT3</h2>

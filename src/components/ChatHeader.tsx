@@ -16,16 +16,14 @@ export function ChatHeader() {
       </div>
       
       <div className="text-center max-w-4xl mx-auto relative z-10 animate-fade-in">
-        {/* Effect3 Logo with Blue Box Background */}
+        {/* Effect3 Logo with Morph Animation */}
         <div className="mb-4 animate-fade-in">
-          <div className="hover-scale inline-flex items-center justify-center animate-[morph_6s_ease-in-out_infinite]">
-            <div className="bg-gradient-to-r from-neon-blue/20 to-primary/20 border border-neon-blue/30 rounded-lg px-3 py-2 backdrop-blur-sm">
-              <img 
-                src="/lovable-uploads/60fede14-fefa-4535-9a08-80715b8d1c20.png" 
-                alt="Effect3 Logo" 
-                className="h-6 lg:h-8 opacity-90 hover:opacity-100 transition-all duration-300"
-              />
-            </div>
+          <div className="hover-scale inline-block animate-[morph_6s_ease-in-out_infinite]">
+            <img 
+              src="/lovable-uploads/181ad873-dc80-4e8b-9d21-3d0e58ba7e2a.png" 
+              alt="Effect3 Logo" 
+              className="h-8 lg:h-12 opacity-80 hover:opacity-100 transition-all duration-300 mx-auto"
+            />
           </div>
         </div>
         

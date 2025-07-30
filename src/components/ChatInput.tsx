@@ -1,17 +1,18 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Paperclip, AlertCircle } from 'lucide-react';
+import { Send, Paperclip, AlertCircle, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
+  onStopGeneration: () => void;
   isLoading: boolean;
   error: string | null;
   retryCountdown: number;
 }
 
-export function ChatInput({ onSendMessage, isLoading, error, retryCountdown }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onStopGeneration, isLoading, error, retryCountdown }: ChatInputProps) {
   const [message, setMessage] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -79,14 +80,25 @@ export function ChatInput({ onSendMessage, isLoading, error, retryCountdown }: C
               <Paperclip className="w-4 h-4 lg:w-5 lg:h-5" />
             </Button>
             
-            <Button
-              type="submit"
-              size="icon"
-              disabled={!message.trim() || isLoading}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground transition-all duration-200 hover:shadow-lg hover:shadow-primary/25 w-8 h-8 lg:w-10 lg:h-10"
-            >
-              <Send className="w-4 h-4 lg:w-5 lg:h-5" />
-            </Button>
+            {isLoading ? (
+              <Button
+                type="button"
+                size="icon"
+                onClick={onStopGeneration}
+                className="bg-destructive hover:bg-destructive/90 text-destructive-foreground transition-all duration-200 hover:shadow-lg hover:shadow-destructive/25 w-8 h-8 lg:w-10 lg:h-10"
+              >
+                <Square className="w-4 h-4 lg:w-5 lg:h-5" />
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                size="icon"
+                disabled={!message.trim()}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground transition-all duration-200 hover:shadow-lg hover:shadow-primary/25 w-8 h-8 lg:w-10 lg:h-10"
+              >
+                <Send className="w-4 h-4 lg:w-5 lg:h-5" />
+              </Button>
+            )}
           </div>
         </div>
         

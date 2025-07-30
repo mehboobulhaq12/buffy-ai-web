@@ -7,7 +7,7 @@ import { ChatInput } from './ChatInput';
 import { useChat } from '@/hooks/useChat';
 
 export function BuffyApp() {
-  const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat } = useChat();
+  const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat, stopGeneration } = useChat();
   const [chatLogs] = useState<Array<{ id: string; title: string; timestamp: Date }>>([]);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
@@ -68,6 +68,7 @@ export function BuffyApp() {
         <ChatWindow messages={messages} onQuestionClick={handleQuestionClick} />
         <ChatInput 
           onSendMessage={sendMessage}
+          onStopGeneration={stopGeneration}
           isLoading={isLoading}
           error={error}
           retryCountdown={retryCountdown}

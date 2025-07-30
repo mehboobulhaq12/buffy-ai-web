@@ -60,9 +60,14 @@ export function useChat() {
   const [state, dispatch] = useReducer(chatReducer, initialState);
   // Generate a NEW session ID every time the hook is initialized (every page load/component mount)
   const [sessionId, setSessionId] = useState(() => generateSessionId());
+  const [abortController, setAbortController] = useState<AbortController | null>(null);
 
   const sendMessage = useCallback(async (message: string) => {
     if (!message.trim()) return;
+
+    // Create new abort controller for this request
+    const controller = new AbortController();
+    setAbortController(controller);
 
     // Add user message
     const userMessage: ChatMessage = {
@@ -96,7 +101,8 @@ export function useChat() {
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: controller.signal
         });
 
         console.log('📡 n8n Response:', {
@@ -140,8 +146,17 @@ export function useChat() {
         };
         dispatch({ type: 'ADD_MESSAGE', payload: buffyMessage });
         dispatch({ type: 'SET_RETRY_COUNT', payload: 0 });
+        setAbortController(null);
 
       } catch (error) {
+        // Handle abort case
+        if (error instanceof Error && error.name === 'AbortError') {
+          dispatch({ type: 'STOP_TYPING' });
+          dispatch({ type: 'SET_LOADING', payload: false });
+          setAbortController(null);
+          return;
+        }
+        
         console.error('Webhook error:', error);
         
         if (retryCount < MAX_RETRIES) {
@@ -182,6 +197,13 @@ export function useChat() {
     await attemptSend(state.retryCount);
   }, [state.retryCount]);
 
+  const stopGeneration = useCallback(() => {
+    if (abortController) {
+      abortController.abort();
+      setAbortController(null);
+    }
+  }, [abortController]);
+
   const clearChat = useCallback(() => {
     dispatch({ type: 'CLEAR_CHAT' });
     setSessionId(generateSessionId()); // Generate new session ID on clear
@@ -215,6 +237,7 @@ export function useChat() {
     ...state,
     sendMessage,
     clearChat,
-    exportChat
+    exportChat,
+    stopGeneration
   };
 }

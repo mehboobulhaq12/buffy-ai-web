@@ -20,7 +20,7 @@ export function ChatHeader() {
         <div className="mb-4 animate-fade-in">
           <div className="hover-scale inline-block animate-[morph_6s_ease-in-out_infinite]">
             <img 
-              src="/lovable-uploads/181ad873-dc80-4e8b-9d21-3d0e58ba7e2a.png" 
+              src="/lovable-uploads/e2f08457-99e4-4ad0-a263-3e38f65f70d2.png" 
               alt="Effect3 Logo" 
               className="h-8 lg:h-12 opacity-80 hover:opacity-100 transition-all duration-300 mx-auto"
             />

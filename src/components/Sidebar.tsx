@@ -14,13 +14,18 @@ export function Sidebar({ onNewTest, onExport, chatLogs }: SidebarProps) {
       {/* Header */}
       <div className="p-4 lg:p-6 border-b border-sidebar-border">
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-6 h-6 lg:w-8 lg:h-8 bg-white rounded-full flex items-center justify-center">
+          <a 
+            href="https://effect3.agency" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="w-6 h-6 lg:w-8 lg:h-8 bg-white rounded-full flex items-center justify-center cursor-pointer hover:scale-105 transition-transform duration-200"
+          >
             <img 
               src="/lovable-uploads/430d7ebf-2d61-422c-8fc7-ea5be406255b.png" 
               alt="Effect3 Logo" 
               className="w-4 h-4 lg:w-5 lg:h-5 object-contain rounded-full"
             />
-          </div>
+          </a>
           <div>
             <h2 className="font-bold text-sidebar-foreground text-sm lg:text-base">EFFECT3</h2>
             <span className="text-xs text-muted-foreground font-mono">v1.20</span>

@@ -18,6 +18,12 @@ export function BuffyApp() {
     setIsMobileSidebarOpen(false);
   };
 
+  const handleChatSelect = (sessionId: string) => {
+    // TODO: Load chat session messages
+    console.log('Loading chat session:', sessionId);
+    setIsMobileSidebarOpen(false);
+  };
+
   const handleQuestionClick = (question: string) => {
     sendMessage(question);
     setIsMobileSidebarOpen(false);
@@ -58,6 +64,7 @@ export function BuffyApp() {
           onNewTest={handleNewTest}
           onExport={exportChat}
           chatLogs={chatLogs}
+          onChatSelect={handleChatSelect}
         />
       </div>
 

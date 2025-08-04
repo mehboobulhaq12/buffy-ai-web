@@ -1,6 +1,8 @@
-import { useReducer, useCallback, useState } from 'react';
+import { useReducer, useCallback, useState, useEffect } from 'react';
 import { ChatMessage, ChatState, ChatAction } from '@/types/chat';
 import { toast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from './useAuth';
 
 // Generate session ID once per hook instance
 const generateSessionId = () => crypto.randomUUID();
@@ -56,11 +58,105 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
 const WEBHOOK_URL = 'https://n8n.srv909843.hstgr.cloud/webhook/buffy-chatbot';
 const MAX_RETRIES = 3;
 
-export function useChat() {
+// Save message to database
+const saveMessageToDatabase = async (message: ChatMessage, sessionId: string, userId?: string, chatSessionId?: string) => {
+  if (!userId) return null;
+
+  try {
+    // Create chat session if it doesn't exist
+    let currentSessionId = chatSessionId;
+    if (!currentSessionId) {
+      const sessionName = `Chat ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`;
+      const { data: sessionData, error: sessionError } = await supabase
+        .from('chat_sessions')
+        .insert({
+          user_id: userId,
+          session_name: sessionName
+        })
+        .select()
+        .single();
+
+      if (sessionError) {
+        console.error('Error creating chat session:', sessionError);
+        return null;
+      }
+      currentSessionId = sessionData.id;
+    }
+
+    // Save message
+    const { data, error } = await supabase
+      .from('chat_messages')
+      .insert({
+        user_id: userId,
+        session_id: currentSessionId,
+        content: message.message,
+        role: message.from,
+        credits_used: message.from === 'buffy' ? 1 : 0
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error saving message:', error);
+      return null;
+    }
+
+    return { messageId: data.id, sessionId: currentSessionId };
+  } catch (error) {
+    console.error('Error saving message to database:', error);
+    return null;
+  }
+};
+
+// Load existing chat session
+const loadChatSession = async (sessionId: string, userId?: string) => {
+  if (!userId) return [];
+
+  try {
+    const { data, error } = await supabase
+      .from('chat_messages')
+      .select('*')
+      .eq('session_id', sessionId)
+      .eq('user_id', userId)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Error loading chat session:', error);
+      return [];
+    }
+
+    return data.map(msg => ({
+      id: msg.id,
+      from: msg.role as 'user' | 'buffy',
+      message: msg.content,
+      timestamp: new Date(msg.created_at)
+    }));
+  } catch (error) {
+    console.error('Error loading chat session:', error);
+    return [];
+  }
+};
+
+export function useChat(existingSessionId?: string) {
+  const { user } = useAuth();
   const [state, dispatch] = useReducer(chatReducer, initialState);
-  // Generate a NEW session ID every time the hook is initialized (every page load/component mount)
-  const [sessionId, setSessionId] = useState(() => generateSessionId());
+  const [sessionId, setSessionId] = useState(() => existingSessionId || generateSessionId());
   const [abortController, setAbortController] = useState<AbortController | null>(null);
+  const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
+
+  // Load existing chat when sessionId changes
+  useEffect(() => {
+    if (existingSessionId && user?.id) {
+      loadChatSession(existingSessionId, user.id).then(messages => {
+        // Clear current messages and load the existing ones
+        dispatch({ type: 'CLEAR_CHAT' });
+        messages.forEach(message => {
+          dispatch({ type: 'ADD_MESSAGE', payload: message });
+        });
+        setCurrentChatSessionId(existingSessionId);
+      });
+    }
+  }, [existingSessionId, user?.id]);
 
   const sendMessage = useCallback(async (message: string) => {
     if (!message.trim()) return;
@@ -77,6 +173,14 @@ export function useChat() {
       timestamp: new Date()
     };
     dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
+
+    // Save user message to database
+    if (user?.id) {
+      const saveResult = await saveMessageToDatabase(userMessage, sessionId, user.id, currentChatSessionId);
+      if (saveResult && !currentChatSessionId) {
+        setCurrentChatSessionId(saveResult.sessionId);
+      }
+    }
 
     // Start loading and typing
     dispatch({ type: 'SET_LOADING', payload: true });
@@ -145,6 +249,12 @@ export function useChat() {
           timestamp: new Date()
         };
         dispatch({ type: 'ADD_MESSAGE', payload: buffyMessage });
+
+        // Save BUFFY message to database
+        if (user?.id) {
+          await saveMessageToDatabase(buffyMessage, sessionId, user.id, currentChatSessionId);
+        }
+
         dispatch({ type: 'SET_RETRY_COUNT', payload: 0 });
         setAbortController(null);
 
@@ -207,6 +317,7 @@ export function useChat() {
   const clearChat = useCallback(() => {
     dispatch({ type: 'CLEAR_CHAT' });
     setSessionId(generateSessionId()); // Generate new session ID on clear
+    setCurrentChatSessionId(null); // Reset chat session ID
   }, []);
 
   const exportChat = useCallback(() => {
@@ -238,6 +349,8 @@ export function useChat() {
     sendMessage,
     clearChat,
     exportChat,
-    stopGeneration
+    stopGeneration,
+    sessionId,
+    currentChatSessionId
   };
 }

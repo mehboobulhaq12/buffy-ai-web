@@ -275,6 +275,7 @@ export type Database = {
           email: string
           id: string
           name: string
+          password: string
           phone: string | null
           profession: string | null
           updated_at: string | null
@@ -286,6 +287,7 @@ export type Database = {
           email: string
           id: string
           name: string
+          password: string
           phone?: string | null
           profession?: string | null
           updated_at?: string | null
@@ -297,6 +299,7 @@ export type Database = {
           email?: string
           id?: string
           name?: string
+          password?: string
           phone?: string | null
           profession?: string | null
           updated_at?: string | null

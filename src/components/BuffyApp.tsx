@@ -19,8 +19,9 @@ export function BuffyApp() {
   };
 
   const handleChatSelect = (sessionId: string) => {
-    // TODO: Load chat session messages
-    console.log('Loading chat session:', sessionId);
+    // Reload the component with the selected session
+    window.location.hash = `session=${sessionId}`;
+    window.location.reload();
     setIsMobileSidebarOpen(false);
   };
 

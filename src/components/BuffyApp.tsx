@@ -14,7 +14,7 @@ export function BuffyApp() {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat, stopGeneration } = useChat();
+  const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat, stopGeneration, loadChatSession } = useChat();
   const [chatLogs] = useState<Array<{ id: string; title: string; timestamp: Date }>>([]);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
@@ -26,8 +26,8 @@ export function BuffyApp() {
   };
 
   const handleChatSelect = (sessionId: string) => {
-    // TODO: Implement loadChatSession from useChat hook
-    console.log('Loading chat session:', sessionId);
+    // Load the chat session using the loadChatSession function from useChat
+    loadChatSession(sessionId);
     setIsMobileSidebarOpen(false);
   };
 
@@ -56,15 +56,15 @@ export function BuffyApp() {
   return (
     <div className="min-h-screen bg-background flex w-full relative">
       {/* Top bar with logout button */}
-      <div className="fixed top-4 right-4 z-50">
+      <div className="fixed top-4 right-4 z-40 lg:z-50">
         <Button
           variant="ghost"
           size="sm"
           onClick={handleLogout}
-          className="gap-2"
+          className="gap-2 bg-background/80 backdrop-blur-sm border border-border hover:bg-accent"
         >
           <LogOut className="w-4 h-4" />
-          Logout
+          <span className="hidden sm:inline">Logout</span>
         </Button>
       </div>
       
@@ -79,7 +79,7 @@ export function BuffyApp() {
       {/* Mobile Sidebar Overlay */}
       {isMobileSidebarOpen && (
         <div 
-          className="lg:hidden fixed inset-0 bg-black/50 z-30"
+          className="lg:hidden fixed inset-0 bg-black/50 z-20"
           onClick={() => setIsMobileSidebarOpen(false)}
         />
       )}
@@ -88,8 +88,8 @@ export function BuffyApp() {
       <div className={`
         lg:w-1/4 lg:min-w-[300px] lg:max-w-[350px] lg:h-screen lg:sticky lg:top-0
         ${isMobileSidebarOpen 
-          ? 'fixed inset-y-0 left-0 w-80 z-40 transform translate-x-0' 
-          : 'fixed inset-y-0 left-0 w-80 z-40 transform -translate-x-full lg:translate-x-0'
+          ? 'fixed inset-y-0 left-0 w-80 z-30 transform translate-x-0' 
+          : 'fixed inset-y-0 left-0 w-80 z-30 transform -translate-x-full lg:translate-x-0'
         }
         transition-transform duration-300 ease-in-out
         overflow-hidden
@@ -97,7 +97,6 @@ export function BuffyApp() {
         <Sidebar 
           onNewTest={handleNewTest}
           onExport={exportChat}
-          chatLogs={chatLogs}
           onChatSelect={handleChatSelect}
           onLogout={handleLogout}
         />

@@ -12,12 +12,11 @@ import { useState } from 'react';
 interface SidebarProps {
   onNewTest: () => void;
   onExport: () => void;
-  chatLogs: Array<{ id: string; title: string; timestamp: Date }>;
   onChatSelect?: (sessionId: string) => void;
   onLogout?: () => void;
 }
 
-export function Sidebar({ onNewTest, onExport, chatLogs, onChatSelect, onLogout }: SidebarProps) {
+export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout }: SidebarProps) {
   const { signOut } = useAuth();
   const { profile, loading: profileLoading } = useUserProfile();
   const { sessions, loading: sessionsLoading } = useChatHistory();

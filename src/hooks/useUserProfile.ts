@@ -23,6 +23,8 @@ export function useUserProfile() {
 
     async function fetchUserProfile() {
       try {
+        console.log('🔍 Fetching user profile for user ID:', user.id);
+        
         // Fetch user profile with plan information
         const { data, error } = await supabase
           .from('users')
@@ -36,11 +38,23 @@ export function useUserProfile() {
           .single();
 
         if (error) {
-          console.error('Error fetching user profile:', error);
+          console.error('❌ Error fetching user profile:', error);
+          
+          // If user not found in users table, try to get from auth user metadata
+          if (error.code === 'PGRST116') {
+            console.log('📝 User not found in users table, using auth metadata');
+            setProfile({
+              id: user.id,
+              name: user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+              email: user.email || '',
+              plan: 'Free'
+            });
+          }
           return;
         }
 
         if (data) {
+          console.log('✅ User profile fetched successfully:', data);
           setProfile({
             id: data.id,
             name: data.name,
@@ -49,7 +63,15 @@ export function useUserProfile() {
           });
         }
       } catch (error) {
-        console.error('Error fetching user profile:', error);
+        console.error('❌ Error fetching user profile:', error);
+        
+        // Fallback to auth user data
+        setProfile({
+          id: user.id,
+          name: user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+          email: user.email || '',
+          plan: 'Free'
+        });
       } finally {
         setLoading(false);
       }

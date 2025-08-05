@@ -152,131 +152,133 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
         </div>
       </div>
 
-      {/* Chat History */}
-      <div className="px-4 py-3 flex-1 flex flex-col overflow-hidden">
-        {!isCollapsed && <h3 className="text-sm font-medium text-sidebar-foreground mb-3">Chat History</h3>}
-        <div className="flex-1 overflow-y-auto">
-          {loading ? (
-            <div className="text-xs text-muted-foreground">{isCollapsed ? "..." : "Loading..."}</div>
-          ) : sessions.length === 0 ? (
-            <div className="text-xs text-muted-foreground">{isCollapsed ? "0" : "No chat history yet"}</div>
-          ) : (
-            sessions.map((session, index) => (
-              <div
-                key={session.id}
-                className={`flex items-center gap-3 p-3 rounded-lg hover:bg-sidebar-accent cursor-pointer transition-all duration-300 group mb-2 animate-slide-in-right ${
-                  currentSessionId === session.id 
-                    ? 'bg-primary/20 border-l-4 border-primary shadow-lg ring-1 ring-primary/30' 
-                    : 'hover:border-l-2 hover:border-sidebar-border/50'
-                }`}
-                style={{ animationDelay: `${index * 50}ms` }}
-              >
-                <MessageSquare className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                <div 
-                  className="flex-1 min-w-0"
-                  onClick={() => onChatSelect(session.id)}
+      {/* Chat History - Hide when collapsed */}
+      {!isCollapsed && (
+        <div className="px-4 py-3 flex-1 flex flex-col overflow-hidden">
+          <h3 className="text-sm font-medium text-sidebar-foreground mb-3">Chat History</h3>
+          <div className="flex-1 overflow-y-auto">
+            {loading ? (
+              <div className="text-xs text-muted-foreground">Loading...</div>
+            ) : sessions.length === 0 ? (
+              <div className="text-xs text-muted-foreground">No chat history yet</div>
+            ) : (
+              sessions.map((session, index) => (
+                <div
+                  key={session.id}
+                  className={`flex items-center gap-3 p-3 rounded-lg hover:bg-sidebar-accent cursor-pointer transition-all duration-300 group mb-2 animate-slide-in-right ${
+                    currentSessionId === session.id 
+                      ? 'bg-primary/20 border-l-4 border-primary shadow-lg ring-1 ring-primary/30' 
+                      : 'hover:border-l-2 hover:border-sidebar-border/50'
+                  }`}
+                  style={{ animationDelay: `${index * 50}ms` }}
                 >
-                  {editingSessionId === session.id ? (
-                    <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                      <Input
-                        value={editingName}
-                        onChange={(e) => setEditingName(e.target.value)}
-                        className="h-6 text-sm"
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            onUpdateSessionName(session.id, editingName);
-                            setEditingSessionId(null);
-                          } else if (e.key === 'Escape') {
-                            setEditingSessionId(null);
-                          }
-                        }}
-                        autoFocus
-                      />
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-6 w-6 p-0"
-                        onClick={() => {
-                          onUpdateSessionName(session.id, editingName);
-                          setEditingSessionId(null);
-                        }}
-                      >
-                        <Check className="w-3 h-3" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-6 w-6 p-0"
-                        onClick={() => setEditingSessionId(null)}
-                      >
-                        <X className="w-3 h-3" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <>
-                      <p className={`text-sm font-medium truncate ${
-                        currentSessionId === session.id ? 'text-primary font-semibold' : 'text-sidebar-foreground'
-                      }`}>
-                        {session.session_name || 'Untitled Chat'}
-                      </p>
-                      <p className={`text-xs font-medium ${
-                        currentSessionId === session.id ? 'text-primary/80' : 'text-sidebar-foreground/70'
-                      }`}>
-                        {new Date(session.updated_at).toLocaleDateString()}
-                       </p>
-                     </>
-                   )}
-                </div>
-                {editingSessionId !== session.id && !isCollapsed && (
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-6 w-6 p-0"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEditingSessionId(session.id);
-                        setEditingName(session.session_name || 'Untitled Chat');
-                      }}
-                    >
-                      <Edit className="w-3 h-3" />
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
+                  <MessageSquare className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                  <div 
+                    className="flex-1 min-w-0"
+                    onClick={() => onChatSelect(session.id)}
+                  >
+                    {editingSessionId === session.id ? (
+                      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                        <Input
+                          value={editingName}
+                          onChange={(e) => setEditingName(e.target.value)}
+                          className="h-6 text-sm"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              onUpdateSessionName(session.id, editingName);
+                              setEditingSessionId(null);
+                            } else if (e.key === 'Escape') {
+                              setEditingSessionId(null);
+                            }
+                          }}
+                          autoFocus
+                        />
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-6 w-6 p-0 text-destructive hover:text-destructive"
-                          onClick={(e) => e.stopPropagation()}
+                          className="h-6 w-6 p-0"
+                          onClick={() => {
+                            onUpdateSessionName(session.id, editingName);
+                            setEditingSessionId(null);
+                          }}
                         >
-                          <Trash2 className="w-3 h-3" />
+                          <Check className="w-3 h-3" />
                         </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Delete Chat Session</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            Are you sure you want to delete this chat session? This action cannot be undone.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => handleDeleteConfirm(session.id)}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                          >
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-6 w-6 p-0"
+                          onClick={() => setEditingSessionId(null)}
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <>
+                        <p className={`text-sm font-medium truncate ${
+                          currentSessionId === session.id ? 'text-primary font-semibold' : 'text-sidebar-foreground'
+                        }`}>
+                          {session.session_name || 'Untitled Chat'}
+                        </p>
+                        <p className={`text-xs font-medium ${
+                          currentSessionId === session.id ? 'text-primary/80' : 'text-sidebar-foreground/70'
+                        }`}>
+                          {new Date(session.updated_at).toLocaleDateString()}
+                        </p>
+                      </>
+                    )}
                   </div>
-                )}
-              </div>
-            ))
-          )}
+                  {editingSessionId !== session.id && (
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 w-6 p-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEditingSessionId(session.id);
+                          setEditingName(session.session_name || 'Untitled Chat');
+                        }}
+                      >
+                        <Edit className="w-3 h-3" />
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete Chat Session</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Are you sure you want to delete this chat session? This action cannot be undone.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleDeleteConfirm(session.id)}
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Buffy Avatar Section */}
       {!isCollapsed && (

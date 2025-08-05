@@ -7,6 +7,7 @@ interface UserProfile {
   name: string;
   email: string;
   plan: string;
+  profession?: string;
 }
 
 export function useUserProfile() {
@@ -48,7 +49,8 @@ export function useUserProfile() {
               id: user.id,
               name: user.user_metadata?.name || user.email?.split('@')[0] || 'User',
               email: user.email || '',
-              plan: 'Free'
+              plan: 'Free',
+              profession: user.user_metadata?.profession
             });
           }
           return;
@@ -60,7 +62,8 @@ export function useUserProfile() {
             id: data.id,
             name: data.name,
             email: data.email,
-            plan: data.user_subscriptions?.[0]?.plans?.name || 'Free'
+            plan: data.user_subscriptions?.[0]?.plans?.name || 'Free',
+            profession: data.profession
           });
         }
       } catch (error) {
@@ -71,7 +74,8 @@ export function useUserProfile() {
           id: user.id,
           name: user.user_metadata?.name || user.email?.split('@')[0] || 'User',
           email: user.email || '',
-          plan: 'Free'
+          plan: 'Free',
+          profession: user.user_metadata?.profession
         });
       } finally {
         setLoading(false);

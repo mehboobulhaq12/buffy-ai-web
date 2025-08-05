@@ -7,6 +7,17 @@ import { useAuth } from '@/hooks/useAuth';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 interface SidebarProps {
   onNewTest: () => void;
@@ -41,6 +52,14 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
     }
   };
 
+  const handleDeleteConfirm = (sessionId: string) => {
+    onDeleteSession(sessionId);
+    toast({
+      title: "Chat Deleted",
+      description: "Chat session has been deleted successfully.",
+    });
+  };
+
   return (
     <div className={`${isCollapsed ? 'w-16' : 'w-full'} h-full bg-sidebar border-r border-sidebar-border flex flex-col transition-all duration-300`}>
       {/* Header - User Profile */}
@@ -57,7 +76,9 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
               <h2 className="font-bold text-sidebar-foreground text-base truncate">
                 {profile?.name || user?.email || 'User'}
               </h2>
-              <p className="text-xs text-muted-foreground">Business Validator</p>
+              <p className="text-xs text-sidebar-foreground/70">
+                {profile?.profession || 'Business Validator'}
+              </p>
             </div>
           )}
           <Button
@@ -84,16 +105,23 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
           {!isCollapsed && "New Test"}
         </Button>
         
-        <Button 
-          onClick={onExport}
-          className={`gap-2 text-sm font-medium w-full ${isCollapsed ? 'px-2' : ''}`}
-          variant="outline"
-          size="sm"
-          title={isCollapsed ? "Export Verdict" : undefined}
-        >
-          <Download className="w-4 h-4 flex-shrink-0" />
-          {!isCollapsed && "Export Verdict"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button 
+            onClick={onExport}
+            className={`gap-2 text-sm font-medium flex-1 ${isCollapsed ? 'px-2' : ''}`}
+            variant="outline"
+            size="sm"
+            title={isCollapsed ? "Export Verdict" : undefined}
+          >
+            <Download className="w-4 h-4 flex-shrink-0" />
+            {!isCollapsed && "Export Verdict"}
+          </Button>
+          {!isCollapsed && (
+            <div className="text-xs text-sidebar-foreground/60 font-mono whitespace-nowrap">
+              beta v.1.4.1
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Chat History */}
@@ -178,17 +206,35 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
                     >
                       <Edit className="w-3 h-3" />
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-6 w-6 p-0 text-destructive hover:text-destructive"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDeleteSession(session.id);
-                      }}
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete Chat Session</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to delete this chat session? This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDeleteConfirm(session.id)}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 )}
               </div>

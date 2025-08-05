@@ -29,6 +29,7 @@ export function useChatHistory() {
           .from('chat_sessions')
           .select('*')
           .eq('user_id', user.id)
+          .is('deleted_at', null)  // Only get non-deleted sessions
           .order('updated_at', { ascending: false });
 
         if (error) {
@@ -84,6 +85,7 @@ export function useChatHistory() {
         .from('chat_sessions')
         .select('*')
         .eq('user_id', user.id)
+        .is('deleted_at', null)  // Only get non-deleted sessions
         .order('updated_at', { ascending: false });
 
       if (error) {
@@ -102,23 +104,23 @@ export function useChatHistory() {
     if (!user?.id) return;
     
     try {
-      console.log('🗑️ Deleting chat session:', sessionId);
+      console.log('🗑️ Soft deleting chat session:', sessionId);
       
-      // Delete the session from database
+      // Soft delete the session by setting deleted_at timestamp
       const { error } = await supabase
         .from('chat_sessions')
-        .delete()
+        .update({ deleted_at: new Date().toISOString() })
         .eq('id', sessionId)
         .eq('user_id', user.id);
       
       if (error) {
-        console.error('Error deleting session:', error);
+        console.error('Error soft deleting session:', error);
         return;
       }
       
       // Update local state by removing the deleted session
       setSessions(prev => prev.filter(session => session.id !== sessionId));
-      console.log('✅ Chat session deleted successfully');
+      console.log('✅ Chat session soft deleted successfully');
     } catch (error) {
       console.error('Error in deleteSession:', error);
     }

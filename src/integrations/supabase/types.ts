@@ -22,7 +22,7 @@ export type Database = {
           id: string
           role: string
           session_id: string | null
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           content: string
@@ -31,7 +31,7 @@ export type Database = {
           id?: string
           role: string
           session_id?: string | null
-          user_id?: string | null
+          user_id: string
         }
         Update: {
           content?: string
@@ -40,7 +40,7 @@ export type Database = {
           id?: string
           role?: string
           session_id?: string | null
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: [
           {
@@ -57,6 +57,13 @@ export type Database = {
             referencedRelation: "users"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fk_chat_messages_user_id"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
         ]
       }
       chat_sessions: {
@@ -65,25 +72,32 @@ export type Database = {
           id: string
           session_name: string | null
           updated_at: string | null
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           created_at?: string | null
           id?: string
           session_name?: string | null
           updated_at?: string | null
-          user_id?: string | null
+          user_id: string
         }
         Update: {
           created_at?: string | null
           id?: string
           session_name?: string | null
           updated_at?: string | null
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: [
           {
             foreignKeyName: "chat_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_chat_sessions_user_id"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -100,7 +114,7 @@ export type Database = {
           id: string
           reference_id: string | null
           transaction_type: string
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           amount: number
@@ -110,7 +124,7 @@ export type Database = {
           id?: string
           reference_id?: string | null
           transaction_type: string
-          user_id?: string | null
+          user_id: string
         }
         Update: {
           amount?: number
@@ -120,11 +134,18 @@ export type Database = {
           id?: string
           reference_id?: string | null
           transaction_type?: string
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: [
           {
             foreignKeyName: "credit_transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_credit_transactions_user_id"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -174,7 +195,7 @@ export type Database = {
           session_id: string | null
           startup_name: string | null
           threat_score: number | null
-          user_id: string | null
+          user_id: string
           verdict: string | null
         }
         Insert: {
@@ -185,7 +206,7 @@ export type Database = {
           session_id?: string | null
           startup_name?: string | null
           threat_score?: number | null
-          user_id?: string | null
+          user_id: string
           verdict?: string | null
         }
         Update: {
@@ -196,10 +217,17 @@ export type Database = {
           session_id?: string | null
           startup_name?: string | null
           threat_score?: number | null
-          user_id?: string | null
+          user_id?: string
           verdict?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_startup_analyses_user_id"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "startup_analyses_session_id_fkey"
             columns: ["session_id"]
@@ -226,7 +254,7 @@ export type Database = {
           status: string
           stripe_subscription_id: string | null
           updated_at: string | null
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           created_at?: string | null
@@ -237,7 +265,7 @@ export type Database = {
           status?: string
           stripe_subscription_id?: string | null
           updated_at?: string | null
-          user_id?: string | null
+          user_id: string
         }
         Update: {
           created_at?: string | null
@@ -248,9 +276,16 @@ export type Database = {
           status?: string
           stripe_subscription_id?: string | null
           updated_at?: string | null
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_user_subscriptions_user_id"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "user_subscriptions_plan_id_fkey"
             columns: ["plan_id"]

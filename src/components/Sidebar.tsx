@@ -81,7 +81,7 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
                 setIsCollapsed(newCollapsedState);
                 onSidebarCollapse(newCollapsedState);
               }}
-              className="p-2 h-8 w-8 flex-shrink-0 hover:bg-sidebar-accent"
+              className="p-2 h-8 w-8 flex-shrink-0 hover:bg-sidebar-accent hidden lg:flex"
               title="Expand sidebar"
             >
               <ChevronRight className="w-4 h-4" />
@@ -111,7 +111,7 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
                 setIsCollapsed(newCollapsedState);
                 onSidebarCollapse(newCollapsedState);
               }}
-              className="p-1 h-auto flex-shrink-0"
+              className="p-1 h-auto flex-shrink-0 hidden lg:flex"
               title="Collapse sidebar"
             >
               <ChevronLeft className="w-4 h-4" />

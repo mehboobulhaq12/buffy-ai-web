@@ -82,7 +82,7 @@ export function BuffyApp() {
         </Button>
       </div>
       
-      {/* Mobile Menu Button */}
+      {/* Mobile Menu Button - Always visible on mobile, even when sidebar is "collapsed" */}
       <button
         onClick={toggleMobileSidebar}
         className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-card border border-neon-violet/30 rounded-lg text-foreground hover:bg-accent transition-colors"
@@ -104,8 +104,8 @@ export function BuffyApp() {
         lg:h-screen lg:sticky lg:top-0
         ${isMobileSidebarOpen 
           ? 'fixed inset-y-0 left-0 w-80 z-30 transform translate-x-0' 
-          : 'fixed inset-y-0 left-0 w-80 z-30 transform -translate-x-full lg:translate-x-0'
-        }
+          : 'fixed inset-y-0 left-0 w-80 z-30 transform -translate-x-full'
+        } lg:transform-none lg:translate-x-0
         transition-all duration-300 ease-in-out
         overflow-hidden
       `}>

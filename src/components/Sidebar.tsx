@@ -5,7 +5,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import { useChatHistory } from '@/hooks/useChatHistory';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 
@@ -14,12 +13,13 @@ interface SidebarProps {
   onExport: () => void;
   onChatSelect?: (sessionId: string) => void;
   onLogout?: () => void;
+  sessions: any[];
+  loading: boolean;
 }
 
-export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout }: SidebarProps) {
+export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions, loading: sessionsLoading }: SidebarProps) {
   const { signOut } = useAuth();
   const { profile, loading: profileLoading } = useUserProfile();
-  const { sessions, loading: sessionsLoading } = useChatHistory();
   const { toast } = useToast();
   const [isCollapsed, setIsCollapsed] = useState(false);
 

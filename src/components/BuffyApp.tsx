@@ -5,6 +5,7 @@ import { ChatHeader } from './ChatHeader';
 import { ChatWindow } from './ChatWindow';
 import { ChatInput } from './ChatInput';
 import { useChat } from '@/hooks/useChat';
+import { useChatHistory } from '@/hooks/useChatHistory';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -14,18 +15,27 @@ export function BuffyApp() {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat, stopGeneration, loadChatSession } = useChat();
+  const { sessions, loading, createSession, refreshSessions } = useChatHistory();
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+  
+  const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat, stopGeneration, loadChatSession } = useChat(currentSessionId || undefined, (newSession) => {
+    // Refresh chat history when a new session is created
+    refreshSessions();
+  });
   
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const handleNewTest = () => {
     clearChat();
+    setCurrentSessionId(null); // Reset to create new session
     // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsMobileSidebarOpen(false);
   };
 
   const handleChatSelect = (sessionId: string) => {
+    console.log('🔄 Switching to chat session:', sessionId);
+    setCurrentSessionId(sessionId);
     // Load the chat session using the loadChatSession function from useChat
     loadChatSession(sessionId);
     setIsMobileSidebarOpen(false);
@@ -99,6 +109,8 @@ export function BuffyApp() {
           onExport={exportChat}
           onChatSelect={handleChatSelect}
           onLogout={handleLogout}
+          sessions={sessions}
+          loading={loading}
         />
       </div>
 

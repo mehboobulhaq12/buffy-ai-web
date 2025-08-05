@@ -74,5 +74,29 @@ export function useChatHistory() {
     }
   };
 
-  return { sessions, loading, createSession };
+  const refreshSessions = async () => {
+    if (!user) return;
+    
+    try {
+      console.log('🔄 Refreshing chat sessions for user:', user.id);
+      
+      const { data, error } = await supabase
+        .from('chat_sessions')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('updated_at', { ascending: false });
+
+      if (error) {
+        console.error('❌ Error refreshing chat sessions:', error);
+        return;
+      }
+
+      console.log('✅ Chat sessions refreshed:', data?.length || 0, 'sessions');
+      setSessions(data || []);
+    } catch (error) {
+      console.error('❌ Error refreshing chat sessions:', error);
+    }
+  };
+
+  return { sessions, loading, createSession, refreshSessions };
 }

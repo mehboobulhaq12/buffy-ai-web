@@ -70,15 +70,6 @@ export function ChatInput({ onSendMessage, onStopGeneration, isLoading, error, r
           </div>
           
           <div className="flex items-center gap-1 lg:gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="text-muted-foreground hover:text-foreground transition-colors w-8 h-8 lg:w-10 lg:h-10 hidden sm:flex"
-              disabled={isLoading}
-            >
-              <Paperclip className="w-4 h-4 lg:w-5 lg:h-5" />
-            </Button>
             
             {isLoading ? (
               <Button

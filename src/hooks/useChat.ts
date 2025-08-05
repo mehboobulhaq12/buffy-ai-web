@@ -148,7 +148,8 @@ const loadChatSession = async (sessionId: string, userId?: string) => {
       id: msg.id,
       from: msg.role as 'user' | 'buffy',
       message: msg.content,
-      timestamp: new Date(msg.created_at)
+      timestamp: new Date(msg.created_at),
+      isLoaded: true  // Critical: Mark all loaded messages to prevent typewriter animation
     }));
   } catch (error) {
     console.error('Error loading chat session:', error);
@@ -432,11 +433,8 @@ export function useChat(existingSessionId?: string) {
     // Add a small delay to ensure session ID is set before adding messages
     setTimeout(() => {
       messages.forEach(message => {
-        // Add messages without triggering typing animation for existing messages
-        dispatch({ type: 'ADD_MESSAGE', payload: { 
-          ...message, 
-          isLoaded: true  // This ensures no typewriter animation for loaded messages
-        } });
+        // Messages are already marked as isLoaded: true from loadChatSession function
+        dispatch({ type: 'ADD_MESSAGE', payload: message });
       });
     }, 100);
   }, [user?.id]);

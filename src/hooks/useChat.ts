@@ -193,12 +193,12 @@ export function useChat(existingSessionId?: string) {
     };
     dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
 
-    // Save user message to database
-    console.log('💾 About to save user message, user ID:', user?.id);
+    // Save user message to database - only create new session if we don't have one
+    console.log('💾 About to save user message, user ID:', user?.id, 'currentChatSessionId:', currentChatSessionId);
     if (user?.id) {
       const saveResult = await saveMessageToDatabase(userMessage, sessionId, user.id, currentChatSessionId);
       console.log('💾 User message save result:', saveResult);
-      if (saveResult && !currentChatSessionId) {
+      if (saveResult && saveResult.sessionId && !currentChatSessionId) {
         console.log('🆕 Setting new chat session ID:', saveResult.sessionId);
         setCurrentChatSessionId(saveResult.sessionId);
       }
@@ -361,7 +361,7 @@ export function useChat(existingSessionId?: string) {
     };
 
     await attemptSend(state.retryCount);
-  }, [state.retryCount]);
+  }, [state.messages, state.retryCount, sessionId, user, currentChatSessionId]);
 
   const stopGeneration = useCallback(() => {
     if (abortController) {

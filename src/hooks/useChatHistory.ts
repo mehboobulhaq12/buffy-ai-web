@@ -47,6 +47,43 @@ export function useChatHistory() {
     }
 
     fetchChatSessions();
+
+    // Set up real-time subscription for chat sessions
+    const channel = supabase
+      .channel('chat_sessions_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'chat_sessions',
+          filter: `user_id=eq.${user.id}`
+        },
+        (payload) => {
+          console.log('📡 Real-time: New chat session created', payload.new);
+          setSessions(prev => [payload.new as ChatSession, ...prev]);
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'chat_sessions',
+          filter: `user_id=eq.${user.id}`
+        },
+        (payload) => {
+          console.log('📡 Real-time: Chat session updated', payload.new);
+          setSessions(prev => prev.map(session => 
+            session.id === payload.new.id ? payload.new as ChatSession : session
+          ));
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [user]);
 
   const createSession = async (sessionName: string) => {

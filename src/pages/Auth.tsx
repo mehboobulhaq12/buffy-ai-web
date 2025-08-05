@@ -38,6 +38,7 @@ export default function Auth() {
   const [showSignInPassword, setShowSignInPassword] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState('');
+  const [forgotPasswordLoading, setForgotPasswordLoading] = useState(false);
 
   // Password validation schema
   const passwordSchema = z.string()
@@ -56,6 +57,17 @@ export default function Auth() {
     "Saudi Arabia", "Singapore", "South Africa", "Spain", "Sweden", "Switzerland", "Thailand", 
     "Turkey", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Vietnam"
   ];
+
+  // Validation functions
+  const isSignInFormValid = signInForm.email.trim() !== '' && signInForm.password.trim() !== '';
+  
+  const isSignUpFormValid = signUpForm.name.trim() !== '' && 
+    signUpForm.email.trim() !== '' && 
+    signUpForm.country.trim() !== '' && 
+    signUpForm.profession.trim() !== '' && 
+    signUpForm.company.trim() !== '' && 
+    signUpForm.password.trim() !== '' && 
+    signUpForm.confirmPassword.trim() !== '';
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,7 +189,7 @@ export default function Auth() {
       return;
     }
 
-    setLoading(true);
+    setForgotPasswordLoading(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(forgotPasswordEmail, {
         redirectTo: `${window.location.origin}/auth?mode=reset`
@@ -204,7 +216,7 @@ export default function Auth() {
         variant: "destructive"
       });
     } finally {
-      setLoading(false);
+      setForgotPasswordLoading(false);
     }
   };
 
@@ -268,7 +280,7 @@ export default function Auth() {
                       </Button>
                     </div>
                   </div>
-                  <Button type="submit" className="w-full" disabled={loading}>
+                  <Button type="submit" className="w-full" disabled={loading || !isSignInFormValid}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Sign In
                   </Button>
@@ -296,9 +308,9 @@ export default function Auth() {
                           size="sm"
                           className="flex-1"
                           onClick={handleForgotPassword}
-                          disabled={loading}
+                          disabled={forgotPasswordLoading || !forgotPasswordEmail.trim()}
                         >
-                          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                          {forgotPasswordLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                           Send Reset Email
                         </Button>
                       </div>
@@ -420,7 +432,7 @@ export default function Auth() {
                       </Button>
                     </div>
                   </div>
-                  <Button type="submit" className="w-full" disabled={loading}>
+                  <Button type="submit" className="w-full" disabled={loading || !isSignUpFormValid}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Create Account
                   </Button>

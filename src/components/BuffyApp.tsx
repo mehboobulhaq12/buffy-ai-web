@@ -82,30 +82,30 @@ export function BuffyApp() {
         </Button>
       </div>
       
-      {/* Mobile Menu Button - Always visible on mobile, even when sidebar is "collapsed" */}
+      {/* Mobile/Tablet Menu Button - Show on screens smaller than desktop */}
       <button
         onClick={toggleMobileSidebar}
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-card border border-neon-violet/30 rounded-lg text-foreground hover:bg-accent transition-colors"
+        className="xl:hidden fixed top-4 left-4 z-50 p-2 bg-card border border-neon-violet/30 rounded-lg text-foreground hover:bg-accent transition-colors"
       >
         {isMobileSidebarOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
 
-      {/* Mobile Sidebar Overlay */}
+      {/* Mobile/Tablet Sidebar Overlay */}
       {isMobileSidebarOpen && (
         <div 
-          className="lg:hidden fixed inset-0 bg-black/50 z-20"
+          className="xl:hidden fixed inset-0 bg-black/50 z-20"
           onClick={() => setIsMobileSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <div className={`
-        ${isSidebarCollapsed ? 'lg:w-16' : 'lg:w-1/4 lg:min-w-[300px] lg:max-w-[350px]'} 
-        lg:h-screen lg:sticky lg:top-0
+        ${isSidebarCollapsed ? 'xl:w-16' : 'xl:w-1/4 xl:min-w-[300px] xl:max-w-[350px]'} 
+        xl:h-screen xl:sticky xl:top-0
         ${isMobileSidebarOpen 
-          ? 'fixed inset-y-0 left-0 w-80 z-30 transform translate-x-0' 
-          : 'fixed inset-y-0 left-0 w-80 z-30 transform -translate-x-full'
-        } lg:transform-none lg:translate-x-0
+          ? 'fixed inset-y-0 left-0 w-80 sm:w-96 z-30 transform translate-x-0' 
+          : 'fixed inset-y-0 left-0 w-80 sm:w-96 z-30 transform -translate-x-full'
+        } xl:transform-none xl:translate-x-0
         transition-all duration-300 ease-in-out
         overflow-hidden
       `}>
@@ -127,10 +127,8 @@ export function BuffyApp() {
       <div className={`
         flex-1 flex flex-col min-h-screen 
         transition-all duration-300 ease-in-out
-        ${isMobileSidebarOpen ? 'lg:ml-0' : 'lg:ml-0'}
-        lg:ml-0
       `}>
-        <div className="lg:hidden h-16"></div> {/* Spacer for mobile menu button */}
+        <div className="xl:hidden h-16"></div> {/* Spacer for mobile/tablet menu button */}
         <ChatHeader />
         <ChatWindow messages={messages} onQuestionClick={handleQuestionClick} />
         <ChatInput 

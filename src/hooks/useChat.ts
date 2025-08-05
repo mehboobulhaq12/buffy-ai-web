@@ -194,11 +194,16 @@ export function useChat(existingSessionId?: string) {
     dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
 
     // Save user message to database
+    console.log('💾 About to save user message, user ID:', user?.id);
     if (user?.id) {
       const saveResult = await saveMessageToDatabase(userMessage, sessionId, user.id, currentChatSessionId);
+      console.log('💾 User message save result:', saveResult);
       if (saveResult && !currentChatSessionId) {
+        console.log('🆕 Setting new chat session ID:', saveResult.sessionId);
         setCurrentChatSessionId(saveResult.sessionId);
       }
+    } else {
+      console.log('❌ No user ID available for saving message');
     }
 
     // Start loading and typing
@@ -270,8 +275,12 @@ export function useChat(existingSessionId?: string) {
         dispatch({ type: 'ADD_MESSAGE', payload: buffyMessage });
 
         // Save BUFFY message to database
+        console.log('💾 About to save BUFFY message, user ID:', user?.id);
         if (user?.id) {
-          await saveMessageToDatabase(buffyMessage, sessionId, user.id, currentChatSessionId);
+          const buffySaveResult = await saveMessageToDatabase(buffyMessage, sessionId, user.id, currentChatSessionId);
+          console.log('💾 BUFFY message save result:', buffySaveResult);
+        } else {
+          console.log('❌ No user ID available for saving BUFFY message');
         }
 
         dispatch({ type: 'SET_RETRY_COUNT', payload: 0 });

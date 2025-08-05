@@ -23,6 +23,8 @@ export function useChatHistory() {
 
     async function fetchChatSessions() {
       try {
+        console.log('📁 Fetching chat sessions for user:', user.id);
+        
         const { data, error } = await supabase
           .from('chat_sessions')
           .select('*')
@@ -30,13 +32,14 @@ export function useChatHistory() {
           .order('updated_at', { ascending: false });
 
         if (error) {
-          console.error('Error fetching chat sessions:', error);
+          console.error('❌ Error fetching chat sessions:', error);
           return;
         }
 
+        console.log('✅ Chat sessions fetched:', data?.length || 0, 'sessions');
         setSessions(data || []);
       } catch (error) {
-        console.error('Error fetching chat sessions:', error);
+        console.error('❌ Error fetching chat sessions:', error);
       } finally {
         setLoading(false);
       }

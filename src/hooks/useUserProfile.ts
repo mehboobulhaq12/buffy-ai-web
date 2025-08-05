@@ -30,7 +30,8 @@ export function useUserProfile() {
           .from('users')
           .select(`
             *,
-            user_subscriptions (
+            user_subscriptions!fk_user_subscriptions_user_id (
+              status,
               plans (name)
             )
           `)

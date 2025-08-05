@@ -15,7 +15,7 @@ export function BuffyApp() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat, stopGeneration, loadChatSession } = useChat();
-  const [chatLogs] = useState<Array<{ id: string; title: string; timestamp: Date }>>([]);
+  
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const handleNewTest = () => {

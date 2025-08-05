@@ -297,18 +297,12 @@ export function useChat(existingSessionId?: string) {
 
         // Save BUFFY message to database
         console.log('💾 About to save BUFFY message, user ID:', user?.id, 'session ID:', currentChatSessionId);
-        if (user?.id) {
-          // Use the current session ID or create a new one if needed
-          let sessionIdToUse = currentChatSessionId;
-          if (!sessionIdToUse) {
-            // If we don't have a session ID yet, we should have gotten one from saving the user message
-            console.warn('⚠️ No currentChatSessionId when saving BUFFY message, using sessionId:', sessionId);
-            sessionIdToUse = sessionId;
-          }
-          const buffySaveResult = await saveMessageToDatabase(buffyMessage, sessionId, user.id, sessionIdToUse);
+        if (user?.id && currentChatSessionId) {
+          // Always use the current chat session ID for BUFFY messages
+          const buffySaveResult = await saveMessageToDatabase(buffyMessage, currentChatSessionId, user.id, currentChatSessionId);
           console.log('💾 BUFFY message save result:', buffySaveResult);
         } else {
-          console.log('❌ No user ID available for saving BUFFY message');
+          console.log('❌ No user ID or session ID available for saving BUFFY message');
         }
 
         dispatch({ type: 'SET_RETRY_COUNT', payload: 0 });

@@ -61,7 +61,14 @@ export function useChatHistory() {
         },
         (payload) => {
           console.log('📡 Real-time: New chat session created', payload.new);
-          setSessions(prev => [payload.new as ChatSession, ...prev]);
+          const newSession = payload.new as ChatSession;
+          setSessions(prev => {
+            // Check if session already exists to avoid duplicates
+            if (prev.find(s => s.id === newSession.id)) {
+              return prev;
+            }
+            return [newSession, ...prev];
+          });
         }
       )
       .on(
@@ -74,9 +81,19 @@ export function useChatHistory() {
         },
         (payload) => {
           console.log('📡 Real-time: Chat session updated', payload.new);
-          setSessions(prev => prev.map(session => 
-            session.id === payload.new.id ? payload.new as ChatSession : session
-          ));
+          const updatedSession = payload.new as ChatSession;
+          setSessions(prev => {
+            const existingIndex = prev.findIndex(s => s.id === updatedSession.id);
+            if (existingIndex >= 0) {
+              // Update existing session
+              const updated = [...prev];
+              updated[existingIndex] = updatedSession;
+              return updated;
+            } else {
+              // Add new session if it doesn't exist
+              return [updatedSession, ...prev];
+            }
+          });
         }
       )
       .subscribe();

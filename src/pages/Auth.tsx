@@ -40,8 +40,7 @@ export default function Auth() {
     .min(8, "Password must be at least 8 characters")
     .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
     .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-    .regex(/[0-9]/, "Password must contain at least one number")
-    .regex(/[_]/, "Password must contain an underscore");
+    .regex(/[0-9]/, "Password must contain at least one number");
 
   const countries = [
     "Afghanistan", "Albania", "Algeria", "Argentina", "Australia", "Austria", "Bangladesh", "Belgium", 
@@ -304,7 +303,7 @@ export default function Auth() {
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Must be 8+ characters with uppercase, lowercase, number, and underscore
+                      Must be 8+ characters with uppercase, lowercase, and number
                     </p>
                   </div>
                   <div>

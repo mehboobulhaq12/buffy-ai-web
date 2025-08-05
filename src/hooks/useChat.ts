@@ -60,13 +60,27 @@ const MAX_RETRIES = 3;
 
 // Save message to database
 const saveMessageToDatabase = async (message: ChatMessage, sessionId: string, userId?: string, chatSessionId?: string) => {
-  if (!userId) return null;
+  if (!userId) {
+    console.log('❌ No userId provided to saveMessageToDatabase');
+    return null;
+  }
+
+  console.log('💾 Attempting to save message to database:', {
+    messageFrom: message.from,
+    messageLength: message.message.length,
+    userId,
+    sessionId,
+    chatSessionId
+  });
 
   try {
     // Create chat session if it doesn't exist
     let currentSessionId = chatSessionId;
     if (!currentSessionId) {
       const sessionName = `Chat ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`;
+      
+      console.log('🆕 Creating new chat session:', sessionName);
+      
       const { data: sessionData, error: sessionError } = await supabase
         .from('chat_sessions')
         .insert({
@@ -77,13 +91,17 @@ const saveMessageToDatabase = async (message: ChatMessage, sessionId: string, us
         .single();
 
       if (sessionError) {
-        console.error('Error creating chat session:', sessionError);
+        console.error('❌ Error creating chat session:', sessionError);
         return null;
       }
+      
+      console.log('✅ Chat session created:', sessionData);
       currentSessionId = sessionData.id;
     }
 
     // Save message
+    console.log('💬 Saving message to chat_messages table');
+    
     const { data, error } = await supabase
       .from('chat_messages')
       .insert({
@@ -97,10 +115,11 @@ const saveMessageToDatabase = async (message: ChatMessage, sessionId: string, us
       .single();
 
     if (error) {
-      console.error('Error saving message:', error);
+      console.error('❌ Error saving message:', error);
       return null;
     }
 
+    console.log('✅ Message saved successfully:', data);
     return { messageId: data.id, sessionId: currentSessionId };
   } catch (error) {
     console.error('Error saving message to database:', error);
@@ -344,6 +363,20 @@ export function useChat(existingSessionId?: string) {
     });
   }, [state.messages]);
 
+  const loadChatSessionWrapper = useCallback(async (sessionId: string) => {
+    if (!user?.id) return;
+    
+    console.log('📁 Loading chat session:', sessionId);
+    const messages = await loadChatSession(sessionId, user.id);
+    
+    dispatch({ type: 'CLEAR_CHAT' });
+    messages.forEach(message => {
+      dispatch({ type: 'ADD_MESSAGE', payload: message });
+    });
+    setCurrentChatSessionId(sessionId);
+    setSessionId(sessionId);
+  }, [user?.id]);
+
   return {
     ...state,
     sendMessage,
@@ -351,6 +384,7 @@ export function useChat(existingSessionId?: string) {
     exportChat,
     stopGeneration,
     sessionId,
-    currentChatSessionId
+    currentChatSessionId,
+    loadChatSession: loadChatSessionWrapper
   };
 }

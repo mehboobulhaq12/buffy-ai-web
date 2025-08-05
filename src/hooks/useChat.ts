@@ -193,17 +193,39 @@ export function useChat(existingSessionId?: string) {
     };
     dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
 
-    // Save user message to database - only create new session if we don't have one
-    console.log('💾 About to save user message, user ID:', user?.id, 'currentChatSessionId:', currentChatSessionId);
-    if (user?.id) {
-      const saveResult = await saveMessageToDatabase(userMessage, sessionId, user.id, currentChatSessionId);
-      console.log('💾 User message save result:', saveResult);
-      if (saveResult && saveResult.sessionId && !currentChatSessionId) {
-        console.log('🆕 Setting new chat session ID:', saveResult.sessionId);
-        setCurrentChatSessionId(saveResult.sessionId);
+    // Always ensure we have a session ID before saving messages
+    let sessionIdToUse = currentChatSessionId;
+    
+    if (!sessionIdToUse && user?.id) {
+      // Create a new session immediately if we don't have one
+      console.log('🆕 Creating new session for first message');
+      const sessionName = `Chat ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`;
+      
+      const { data: sessionData, error: sessionError } = await supabase
+        .from('chat_sessions')
+        .insert({
+          user_id: user.id,
+          session_name: sessionName
+        })
+        .select()
+        .single();
+
+      if (sessionError) {
+        console.error('❌ Error creating chat session:', sessionError);
+      } else {
+        console.log('✅ New chat session created:', sessionData);
+        sessionIdToUse = sessionData.id;
+        setCurrentChatSessionId(sessionData.id);
       }
+    }
+
+    // Save user message to database
+    console.log('💾 About to save user message, user ID:', user?.id, 'sessionId:', sessionIdToUse);
+    if (user?.id && sessionIdToUse) {
+      const saveResult = await saveMessageToDatabase(userMessage, sessionId, user.id, sessionIdToUse);
+      console.log('💾 User message save result:', saveResult);
     } else {
-      console.log('❌ No user ID available for saving message');
+      console.log('❌ No user ID or session ID available for saving message');
     }
 
     // Start loading and typing
@@ -296,10 +318,11 @@ export function useChat(existingSessionId?: string) {
         dispatch({ type: 'ADD_MESSAGE', payload: buffyMessage });
 
         // Save BUFFY message to database
-        console.log('💾 About to save BUFFY message, user ID:', user?.id, 'session ID:', currentChatSessionId);
-        if (user?.id && currentChatSessionId) {
+        const sessionToSave = currentChatSessionId || sessionIdToUse;
+        console.log('💾 About to save BUFFY message, user ID:', user?.id, 'session ID:', sessionToSave);
+        if (user?.id && sessionToSave) {
           // Always use the current chat session ID for BUFFY messages
-          const buffySaveResult = await saveMessageToDatabase(buffyMessage, currentChatSessionId, user.id, currentChatSessionId);
+          const buffySaveResult = await saveMessageToDatabase(buffyMessage, sessionToSave, user.id, sessionToSave);
           console.log('💾 BUFFY message save result:', buffySaveResult);
         } else {
           console.log('❌ No user ID or session ID available for saving BUFFY message');
@@ -401,12 +424,18 @@ export function useChat(existingSessionId?: string) {
     const messages = await loadChatSession(sessionId, user.id);
     
     dispatch({ type: 'CLEAR_CHAT' });
-    messages.forEach(message => {
-      // Add messages without triggering typing animation for existing messages
-      dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
-    });
+    
+    // Set the session ID first
     setCurrentChatSessionId(sessionId);
     setSessionId(sessionId);
+    
+    // Add a small delay to ensure session ID is set before adding messages
+    setTimeout(() => {
+      messages.forEach(message => {
+        // Add messages without triggering typing animation for existing messages
+        dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
+      });
+    }, 100);
   }, [user?.id]);
 
   return {

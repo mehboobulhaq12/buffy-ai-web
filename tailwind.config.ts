@@ -101,12 +101,17 @@ export default {
 					'50%': { transform: 'scale(1) rotate(0deg)' },
 					'75%': { transform: 'scale(0.95) rotate(-2deg)' },
 					'100%': { transform: 'scale(1) rotate(0deg)' }
+				},
+				'slide-in-right': {
+					'0%': { transform: 'translateX(100%)', opacity: '0' },
+					'100%': { transform: 'translateX(0)', opacity: '1' }
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
-				'morph': 'morph 6s ease-in-out infinite'
+				'morph': 'morph 6s ease-in-out infinite',
+				'slide-in-right': 'slide-in-right 0.3s ease-out'
 			}
 		}
 	},

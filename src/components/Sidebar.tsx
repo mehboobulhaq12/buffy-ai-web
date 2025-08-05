@@ -161,12 +161,13 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
           ) : sessions.length === 0 ? (
             <div className="text-xs text-muted-foreground">{isCollapsed ? "0" : "No chat history yet"}</div>
           ) : (
-            sessions.map((session) => (
+            sessions.map((session, index) => (
               <div
                 key={session.id}
-                className={`flex items-center gap-3 p-3 rounded-lg hover:bg-sidebar-accent cursor-pointer transition-colors group mb-2 ${
+                className={`flex items-center gap-3 p-3 rounded-lg hover:bg-sidebar-accent cursor-pointer transition-all duration-300 group mb-2 animate-slide-in-right ${
                   currentSessionId === session.id ? 'bg-sidebar-accent border-l-2 border-sidebar-primary shadow-lg' : ''
                 }`}
+                style={{ animationDelay: `${index * 50}ms` }}
               >
                 <MessageSquare className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                 <div 

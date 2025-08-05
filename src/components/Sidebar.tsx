@@ -108,8 +108,8 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
             sessions.map((session) => (
               <div
                 key={session.id}
-                className={`flex items-center gap-3 p-3 rounded-lg hover:bg-accent cursor-pointer transition-colors group mb-2 ${
-                  currentSessionId === session.id ? 'bg-accent border-l-2 border-primary' : ''
+                className={`flex items-center gap-3 p-3 rounded-lg hover:bg-sidebar-accent cursor-pointer transition-colors group mb-2 ${
+                  currentSessionId === session.id ? 'bg-sidebar-accent border-l-2 border-sidebar-primary shadow-lg' : ''
                 }`}
               >
                 <MessageSquare className="w-4 h-4 text-muted-foreground flex-shrink-0" />
@@ -155,10 +155,10 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
                     </div>
                   ) : (
                     <>
-                      <p className="text-sm font-medium text-foreground truncate">
+                      <p className="text-sm font-medium text-sidebar-foreground truncate">
                         {session.session_name || 'Untitled Chat'}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-sidebar-foreground/70 font-medium">
                         {new Date(session.updated_at).toLocaleDateString()}
                       </p>
                     </>

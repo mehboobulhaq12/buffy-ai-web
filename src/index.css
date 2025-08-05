@@ -25,38 +25,38 @@ All colors MUST be HSL.
     background-image: none !important;
   }
     :root {
-    --background: 225 15% 6%;  /* #0F111A */
-    --foreground: 210 17% 89%;  /* #E2E8F0 */
+    --background: 215 25% 4%;  /* Very dark blue-grey #0A0C13 */
+    --foreground: 210 20% 92%;  /* Light grey #E8ECF2 */
 
-    --card: 224 19% 9%;  /* #12161E */
-    --card-foreground: 210 17% 89%;  /* #E2E8F0 */
+    --card: 215 30% 6%;  /* Dark blue card #0D1018 */
+    --card-foreground: 210 20% 92%;  /* Light grey */
 
-    --popover: 224 19% 9%;  /* #12161E */
-    --popover-foreground: 210 17% 89%;  /* #E2E8F0 */
+    --popover: 215 30% 6%;  /* Dark blue */
+    --popover-foreground: 210 20% 92%;  /* Light grey */
 
-    --primary: 217 91% 60%;  /* #3B82F6 */
-    --primary-foreground: 210 17% 89%;  /* #E2E8F0 */
+    --primary: 217 91% 65%;  /* Bright blue #4A90FF */
+    --primary-foreground: 210 20% 98%;  /* White */
 
-    --secondary: 215 25% 17%;  /* #1E293B */
-    --secondary-foreground: 210 17% 89%;  /* #E2E8F0 */
+    --secondary: 215 35% 12%;  /* Dark blue secondary #15192A */
+    --secondary-foreground: 210 20% 92%;  /* Light grey */
 
-    --muted: 215 25% 17%;  /* #1E293B */
-    --muted-foreground: 208 15% 63%;  /* #A0AEC0 */
+    --muted: 215 35% 10%;  /* Very dark blue muted #111622 */
+    --muted-foreground: 215 15% 75%;  /* Medium grey #B8C2D4 */
 
-    --accent: 217 91% 60%;  /* #3B82F6 */
-    --accent-foreground: 210 17% 89%;  /* #E2E8F0 */
+    --accent: 220 40% 18%;  /* Blue accent for highlighting #1F2937 */
+    --accent-foreground: 210 20% 95%;  /* Near white */
 
-    --destructive: 0 73% 41%;  /* #DC2626 */
-    --destructive-foreground: 210 17% 89%;  /* #E2E8F0 */
+    --destructive: 0 73% 55%;  /* Red #F56565 */
+    --destructive-foreground: 210 20% 98%;  /* White */
 
-    --border: 215 25% 17%;  /* #1E293B */
-    --input: 220 25% 16%;  /* #1A202C */
-    --ring: 217 91% 60%;  /* #3B82F6 */
+    --border: 215 30% 12%;  /* Dark border #16192B */
+    --input: 215 35% 8%;  /* Dark input #0E111A */
+    --ring: 217 91% 65%;  /* Blue ring */
 
     /* BUFFY Custom Colors */
-    --sidebar-bg: 224 19% 9%;  /* #12161E */
-    --chat-bg: 225 23% 15%;  /* #181F33 to #20293D gradient */
-    --chat-bg-end: 222 27% 18%;  /* #20293D */
+    --sidebar-bg: 215 40% 5%;  /* Very dark blue sidebar #0B0E16 */
+    --chat-bg: 215 35% 8%;  /* Dark blue chat background */
+    --chat-bg-end: 215 40% 10%;  /* Slightly lighter for gradient */
     --neon-violet: 262 52% 70%;  /* #9F7AEA */
     --neon-pink: 322 84% 68%;  /* #ED64A6 */
     --neon-blue: 199 89% 70%;  /* #63B3ED */
@@ -64,59 +64,54 @@ All colors MUST be HSL.
 
     --radius: 0.75rem;
 
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Sidebar specific colors for better contrast */
+    --sidebar-background: 215 40% 5%;  /* Very dark blue */
+    --sidebar-foreground: 210 20% 92%;  /* Light grey text */
+    --sidebar-primary: 217 91% 65%;  /* Bright blue */
+    --sidebar-primary-foreground: 210 20% 98%;  /* White */
+    --sidebar-accent: 220 45% 22%;  /* Blue highlight for active items #2A3441 */
+    --sidebar-accent-foreground: 210 20% 95%;  /* Near white */
+    --sidebar-border: 215 30% 12%;  /* Dark border */
+    --sidebar-ring: 217 91% 65%;  /* Blue ring */
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 215 40% 3%;  /* Even darker blue for dark mode */
+    --foreground: 210 20% 95%;  /* Brighter text */
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 215 40% 4%;  /* Dark card */
+    --card-foreground: 210 20% 95%;  /* Bright text */
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 215 40% 4%;  /* Dark popover */
+    --popover-foreground: 210 20% 95%;  /* Bright text */
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 217 91% 70%;  /* Brighter blue */
+    --primary-foreground: 215 40% 5%;  /* Dark text */
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 215 40% 8%;  /* Dark secondary */
+    --secondary-foreground: 210 20% 95%;  /* Bright text */
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 215 40% 7%;  /* Dark muted */
+    --muted-foreground: 215 15% 80%;  /* Brighter muted text */
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 220 50% 25%;  /* Better accent for highlighting */
+    --accent-foreground: 210 20% 98%;  /* White text */
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 73% 55%;  /* Brighter red */
+    --destructive-foreground: 210 20% 98%;  /* White text */
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: 215 35% 10%;  /* Dark border */
+    --input: 215 40% 6%;  /* Dark input */
+    --ring: 217 91% 70%;  /* Bright ring */
+    
+    --sidebar-background: 215 45% 4%;  /* Very dark sidebar */
+    --sidebar-foreground: 210 20% 95%;  /* Bright text */
+    --sidebar-primary: 217 91% 70%;  /* Bright blue */
+    --sidebar-primary-foreground: 215 40% 5%;  /* Dark text */
+    --sidebar-accent: 220 55% 28%;  /* Better highlight color for active items */
+    --sidebar-accent-foreground: 210 20% 98%;  /* White text */
+    --sidebar-border: 215 35% 10%;  /* Dark border */
+    --sidebar-ring: 217 91% 70%;  /* Bright ring */
   }
 }
 

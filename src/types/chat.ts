@@ -4,6 +4,7 @@ export interface ChatMessage {
   message: string;
   timestamp: Date;
   isTyping?: boolean;
+  isLoaded?: boolean;
 }
 
 export interface ChatState {

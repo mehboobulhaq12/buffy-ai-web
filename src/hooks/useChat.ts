@@ -380,7 +380,8 @@ export function useChat(existingSessionId?: string) {
     
     dispatch({ type: 'CLEAR_CHAT' });
     messages.forEach(message => {
-      dispatch({ type: 'ADD_MESSAGE', payload: message });
+      // Add messages without triggering typing animation for existing messages
+      dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
     });
     setCurrentChatSessionId(sessionId);
     setSessionId(sessionId);

@@ -1,30 +1,35 @@
-import { Plus, Download, MessageSquare, ChevronLeft, ChevronRight, User } from 'lucide-react';
+import { useState } from 'react';
+import { LogOut, MessageSquare, Download, ChevronLeft, ChevronRight, Edit, Trash2, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 
 interface SidebarProps {
   onNewTest: () => void;
   onExport: () => void;
-  onChatSelect?: (sessionId: string) => void;
-  onLogout?: () => void;
+  onChatSelect: (sessionId: string) => void;
+  onLogout: () => void;
   sessions: any[];
   loading: boolean;
+  currentSessionId?: string | null;
+  onDeleteSession: (sessionId: string) => void;
+  onUpdateSessionName: (sessionId: string, newName: string) => void;
 }
 
-export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions, loading: sessionsLoading }: SidebarProps) {
-  const { signOut } = useAuth();
-  const { profile, loading: profileLoading } = useUserProfile();
+export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions, loading, currentSessionId, onDeleteSession, onUpdateSessionName }: SidebarProps) {
+  const { user } = useAuth();
+  const { profile } = useUserProfile();
   const { toast } = useToast();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState('');
 
   const handleSignOut = async () => {
-    const { error } = await signOut();
+    const { error } = await supabase.auth.signOut();
     if (error) {
       toast({
         title: "Error",
@@ -32,28 +37,27 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
         variant: "destructive"
       });
     } else {
-      onLogout?.();
+      onLogout();
     }
   };
 
   return (
-    <div className={`${isCollapsed ? 'w-16' : 'w-80'} h-full bg-sidebar border-r border-sidebar-border flex flex-col transition-all duration-300`}>
+    <div className={`${isCollapsed ? 'w-16' : 'w-full'} h-full bg-sidebar border-r border-sidebar-border flex flex-col transition-all duration-300`}>
       {/* Header - User Profile */}
       <div className="p-4 border-b border-sidebar-border">
         <div className="flex items-center gap-3 mb-3">
           <Avatar className="w-10 h-10 flex-shrink-0">
+            <AvatarImage src="" />
             <AvatarFallback className="bg-primary/10 text-primary">
-              <User className="w-5 h-5" />
+              {profile?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
             </AvatarFallback>
           </Avatar>
           {!isCollapsed && (
             <div className="flex-1 min-w-0">
               <h2 className="font-bold text-sidebar-foreground text-base truncate">
-                {profileLoading ? 'Loading...' : profile?.name || 'User'}
+                {profile?.name || user?.email || 'User'}
               </h2>
-              <Badge variant="secondary" className="text-xs font-mono">
-                {profileLoading ? '...' : profile?.plan || 'Free'}
-              </Badge>
+              <p className="text-xs text-muted-foreground">Business Validator</p>
             </div>
           )}
           <Button
@@ -72,11 +76,11 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
         <Button 
           onClick={onNewTest}
           className={`gap-2 text-sm font-medium w-full ${isCollapsed ? 'px-2' : ''}`}
-          variant="outline"
+          variant="default"
           size="sm"
           title={isCollapsed ? "New Test" : undefined}
         >
-          <Plus className="w-4 h-4 flex-shrink-0" />
+          <MessageSquare className="w-4 h-4 flex-shrink-0" />
           {!isCollapsed && "New Test"}
         </Button>
         
@@ -93,40 +97,104 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
       </div>
 
       {/* Chat History */}
-      <div className="px-4 py-3 flex-1 flex flex-col">
+      <div className="px-4 py-3 flex-1 flex flex-col overflow-hidden">
         {!isCollapsed && <h3 className="text-sm font-medium text-sidebar-foreground mb-3">Chat History</h3>}
-        <ScrollArea className="flex-1">
-          {sessionsLoading ? (
+        <div className="flex-1 overflow-y-auto">
+          {loading ? (
             <div className="text-xs text-muted-foreground">{isCollapsed ? "..." : "Loading..."}</div>
           ) : sessions.length === 0 ? (
             <div className="text-xs text-muted-foreground">{isCollapsed ? "0" : "No chat history yet"}</div>
           ) : (
-            <div className="space-y-2">
-              {sessions.map((session) => (
-                <Button
-                  key={session.id}
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onChatSelect?.(session.id)}
-                  className={`w-full justify-start text-left h-auto p-2 text-xs ${isCollapsed ? 'px-2' : ''}`}
-                  title={isCollapsed ? session.session_name || 'Untitled Chat' : undefined}
+            sessions.map((session) => (
+              <div
+                key={session.id}
+                className={`flex items-center gap-3 p-3 rounded-lg hover:bg-accent cursor-pointer transition-colors group mb-2 ${
+                  currentSessionId === session.id ? 'bg-accent border-l-2 border-primary' : ''
+                }`}
+              >
+                <MessageSquare className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                <div 
+                  className="flex-1 min-w-0"
+                  onClick={() => onChatSelect(session.id)}
                 >
-                  <MessageSquare className="w-3 h-3 flex-shrink-0" />
-                  {!isCollapsed && (
-                    <div className="min-w-0 flex-1 ml-2">
-                      <div className="truncate">
-                        {session.session_name || 'Untitled Chat'}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {new Date(session.created_at).toLocaleDateString()}
-                      </div>
+                  {editingSessionId === session.id ? (
+                    <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                      <Input
+                        value={editingName}
+                        onChange={(e) => setEditingName(e.target.value)}
+                        className="h-6 text-sm"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            onUpdateSessionName(session.id, editingName);
+                            setEditingSessionId(null);
+                          } else if (e.key === 'Escape') {
+                            setEditingSessionId(null);
+                          }
+                        }}
+                        autoFocus
+                      />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 w-6 p-0"
+                        onClick={() => {
+                          onUpdateSessionName(session.id, editingName);
+                          setEditingSessionId(null);
+                        }}
+                      >
+                        <Check className="w-3 h-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 w-6 p-0"
+                        onClick={() => setEditingSessionId(null)}
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
                     </div>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium text-foreground truncate">
+                        {session.session_name || 'Untitled Chat'}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(session.updated_at).toLocaleDateString()}
+                      </p>
+                    </>
                   )}
-                </Button>
-              ))}
-            </div>
+                </div>
+                {editingSessionId !== session.id && !isCollapsed && (
+                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 w-6 p-0"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingSessionId(session.id);
+                        setEditingName(session.session_name || 'Untitled Chat');
+                      }}
+                    >
+                      <Edit className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteSession(session.id);
+                      }}
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))
           )}
-        </ScrollArea>
+        </div>
       </div>
 
       {/* Buffy Avatar Section */}
@@ -160,7 +228,17 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
       {!isCollapsed && (
         <div className="p-4 border-t border-sidebar-border">
           <div className="text-xs text-muted-foreground text-center">
-            <div className="font-mono">Powered by EFFECT3</div>
+            <div className="font-mono">
+              Powered by{' '}
+              <a 
+                href="https://effect3.agency" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-primary hover:underline cursor-pointer"
+              >
+                EFFECT3
+              </a>
+            </div>
             <div className="mt-1">Tactical Business Validation</div>
           </div>
         </div>

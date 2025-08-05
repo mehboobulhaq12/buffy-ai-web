@@ -15,7 +15,7 @@ export function BuffyApp() {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { sessions, loading, createSession, refreshSessions } = useChatHistory();
+  const { sessions, loading, createSession, refreshSessions, deleteSession, updateSessionName } = useChatHistory();
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   
   const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat, stopGeneration, loadChatSession } = useChat(currentSessionId || undefined);
@@ -112,6 +112,9 @@ export function BuffyApp() {
           onLogout={handleLogout}
           sessions={sessions}
           loading={loading}
+          currentSessionId={currentSessionId}
+          onDeleteSession={deleteSession}
+          onUpdateSessionName={updateSessionName}
         />
       </div>
 

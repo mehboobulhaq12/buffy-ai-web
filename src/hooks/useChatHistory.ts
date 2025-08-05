@@ -98,5 +98,61 @@ export function useChatHistory() {
     }
   };
 
-  return { sessions, loading, createSession, refreshSessions };
+  const deleteSession = async (sessionId: string) => {
+    if (!user?.id) return;
+    
+    try {
+      console.log('🗑️ Deleting chat session:', sessionId);
+      
+      // Delete the session from database
+      const { error } = await supabase
+        .from('chat_sessions')
+        .delete()
+        .eq('id', sessionId)
+        .eq('user_id', user.id);
+      
+      if (error) {
+        console.error('Error deleting session:', error);
+        return;
+      }
+      
+      // Update local state by removing the deleted session
+      setSessions(prev => prev.filter(session => session.id !== sessionId));
+      console.log('✅ Chat session deleted successfully');
+    } catch (error) {
+      console.error('Error in deleteSession:', error);
+    }
+  };
+
+  const updateSessionName = async (sessionId: string, newName: string) => {
+    if (!user?.id) return;
+    
+    try {
+      console.log('✏️ Updating session name:', sessionId, newName);
+      
+      // Update the session name in database
+      const { error } = await supabase
+        .from('chat_sessions')
+        .update({ session_name: newName, updated_at: new Date().toISOString() })
+        .eq('id', sessionId)
+        .eq('user_id', user.id);
+      
+      if (error) {
+        console.error('Error updating session name:', error);
+        return;
+      }
+      
+      // Update local state
+      setSessions(prev => prev.map(session => 
+        session.id === sessionId 
+          ? { ...session, session_name: newName, updated_at: new Date().toISOString() }
+          : session
+      ));
+      console.log('✅ Session name updated successfully');
+    } catch (error) {
+      console.error('Error in updateSessionName:', error);
+    }
+  };
+
+  return { sessions, loading, createSession, refreshSessions, deleteSession, updateSessionName };
 }

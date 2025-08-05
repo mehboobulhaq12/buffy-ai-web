@@ -59,7 +59,7 @@ const WEBHOOK_URL = 'https://n8n.srv909843.hstgr.cloud/webhook/buffy-chatbot';
 const MAX_RETRIES = 3;
 
 // Save message to database
-const saveMessageToDatabase = async (message: ChatMessage, sessionId: string, userId?: string, chatSessionId?: string, onNewSession?: (session: any) => void) => {
+const saveMessageToDatabase = async (message: ChatMessage, sessionId: string, userId?: string, chatSessionId?: string) => {
   if (!userId) {
     console.log('❌ No userId provided to saveMessageToDatabase');
     return null;
@@ -97,11 +97,6 @@ const saveMessageToDatabase = async (message: ChatMessage, sessionId: string, us
       
       console.log('✅ Chat session created:', sessionData);
       currentSessionId = sessionData.id;
-      
-      // Notify parent component about the new session
-      if (onNewSession) {
-        onNewSession(sessionData);
-      }
     }
 
     // Save message
@@ -161,7 +156,7 @@ const loadChatSession = async (sessionId: string, userId?: string) => {
   }
 };
 
-export function useChat(existingSessionId?: string, onNewSession?: (session: any) => void) {
+export function useChat(existingSessionId?: string) {
   const { user } = useAuth();
   const [state, dispatch] = useReducer(chatReducer, initialState);
   const [sessionId, setSessionId] = useState(() => existingSessionId || generateSessionId());
@@ -201,7 +196,7 @@ export function useChat(existingSessionId?: string, onNewSession?: (session: any
     // Save user message to database
     console.log('💾 About to save user message, user ID:', user?.id);
     if (user?.id) {
-      const saveResult = await saveMessageToDatabase(userMessage, sessionId, user.id, currentChatSessionId, onNewSession);
+      const saveResult = await saveMessageToDatabase(userMessage, sessionId, user.id, currentChatSessionId);
       console.log('💾 User message save result:', saveResult);
       if (saveResult && !currentChatSessionId) {
         console.log('🆕 Setting new chat session ID:', saveResult.sessionId);
@@ -282,7 +277,7 @@ export function useChat(existingSessionId?: string, onNewSession?: (session: any
         // Save BUFFY message to database
         console.log('💾 About to save BUFFY message, user ID:', user?.id, 'session ID:', currentChatSessionId);
         if (user?.id && currentChatSessionId) {
-          const buffySaveResult = await saveMessageToDatabase(buffyMessage, sessionId, user.id, currentChatSessionId, onNewSession);
+          const buffySaveResult = await saveMessageToDatabase(buffyMessage, sessionId, user.id, currentChatSessionId);
           console.log('💾 BUFFY message save result:', buffySaveResult);
         } else {
           console.log('❌ No user ID or session ID available for saving BUFFY message');

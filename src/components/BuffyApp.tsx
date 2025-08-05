@@ -18,16 +18,15 @@ export function BuffyApp() {
   const { sessions, loading, createSession, refreshSessions } = useChatHistory();
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   
-  const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat, stopGeneration, loadChatSession } = useChat(currentSessionId || undefined, (newSession) => {
-    // Refresh chat history when a new session is created
-    refreshSessions();
-  });
+  const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat, stopGeneration, loadChatSession } = useChat(currentSessionId || undefined);
   
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const handleNewTest = () => {
     clearChat();
     setCurrentSessionId(null); // Reset to create new session
+    // Refresh chat history to show any new sessions
+    setTimeout(() => refreshSessions(), 1000);
     // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsMobileSidebarOpen(false);
@@ -43,6 +42,8 @@ export function BuffyApp() {
 
   const handleQuestionClick = (question: string) => {
     sendMessage(question);
+    // Refresh chat history after sending the first message  
+    setTimeout(() => refreshSessions(), 2000);
     setIsMobileSidebarOpen(false);
   };
 

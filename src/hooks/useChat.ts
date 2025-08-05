@@ -212,10 +212,31 @@ export function useChat(existingSessionId?: string) {
 
     const attemptSend = async (retryCount: number): Promise<void> => {
       try {
+        // Fetch recent messages (last 5) for context
+        const recentMessages = state.messages.slice(-5).map(msg => ({
+          role: msg.from === 'user' ? 'user' : 'assistant',
+          content: msg.message
+        }));
+
+        // Get user profile from auth
+        const userProfile = user ? {
+          id: user.id,
+          email: user.email,
+          name: user.user_metadata?.name || user.email,
+          profession: user.user_metadata?.profession,
+          country: user.user_metadata?.country,
+          company: user.user_metadata?.company
+        } : null;
+
         const payload = {
-          from: 'user',
-          message: message,
-          sessionId: sessionId
+          sessionId: sessionId,
+          conversationSummary: "", // Will be handled by n8n summarization
+          recentMessages: recentMessages,
+          currentMessage: message,
+          metadata: {
+            userProfile: userProfile,
+            timestamp: new Date().toISOString()
+          }
         };
 
         console.log('🚀 Sending to n8n webhook:', {

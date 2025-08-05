@@ -9,8 +9,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
-import PhoneInput from 'react-phone-input-2';
-import 'react-phone-input-2/lib/style.css';
 import { z } from 'zod';
 
 export default function Auth() {
@@ -29,7 +27,6 @@ export default function Auth() {
     password: '',
     name: '',
     confirmPassword: '',
-    phone: '',
     country: '',
     profession: '',
     company: ''
@@ -104,7 +101,7 @@ export default function Auth() {
     e.preventDefault();
     
     // Validate all required fields
-    if (!signUpForm.name || !signUpForm.email || !signUpForm.phone || !signUpForm.country || 
+    if (!signUpForm.name || !signUpForm.email || !signUpForm.country || 
         !signUpForm.profession || !signUpForm.company || !signUpForm.password || !signUpForm.confirmPassword) {
       toast({
         title: "Missing Information",
@@ -141,7 +138,7 @@ export default function Auth() {
         signUpForm.email, 
         signUpForm.password, 
         signUpForm.name,
-        signUpForm.phone,
+        undefined, // phone
         signUpForm.country,
         signUpForm.profession,
         signUpForm.company
@@ -247,22 +244,6 @@ export default function Auth() {
                       value={signUpForm.email}
                       onChange={(e) => setSignUpForm(prev => ({ ...prev, email: e.target.value }))}
                       required
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="signup-phone">Phone Number *</Label>
-                    <PhoneInput
-                      country={'us'}
-                      value={signUpForm.phone}
-                      onChange={(phone) => setSignUpForm(prev => ({ ...prev, phone }))}
-                      containerClass="phone-input-container"
-                      inputClass="phone-input"
-                      buttonClass="phone-flag-button"
-                      dropdownClass="phone-dropdown"
-                      searchClass="phone-search"
-                      enableSearch={true}
-                      disableSearchIcon={false}
-                      searchPlaceholder="Search countries..."
                     />
                   </div>
                   <div>

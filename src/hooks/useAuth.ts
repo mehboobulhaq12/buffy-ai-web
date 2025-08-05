@@ -37,10 +37,10 @@ export function useAuth() {
         emailRedirectTo: redirectUrl,
         data: {
           name: name,
-          phone: phone,
-          country: country,
-          profession: profession,
-          company: company
+          phone: phone || null,
+          country: country || null,
+          profession: profession || null,
+          company: company || null
         }
       }
     });

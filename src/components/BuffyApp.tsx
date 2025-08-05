@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, LogOut } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { ChatHeader } from './ChatHeader';
 import { ChatWindow } from './ChatWindow';
 import { ChatInput } from './ChatInput';
 import { useChat } from '@/hooks/useChat';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
 
 export function BuffyApp() {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const { messages, isLoading, error, retryCountdown, sendMessage, clearChat, exportChat, stopGeneration } = useChat();
   const [chatLogs] = useState<Array<{ id: string; title: string; timestamp: Date }>>([]);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -34,8 +41,33 @@ export function BuffyApp() {
     setIsMobileSidebarOpen(!isMobileSidebarOpen);
   };
 
+  const handleLogout = async () => {
+    const { error } = await signOut();
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to sign out",
+        variant: "destructive"
+      });
+    } else {
+      navigate('/auth');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex w-full relative">
+      {/* Top bar with logout button */}
+      <div className="fixed top-4 right-4 z-50">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleLogout}
+          className="p-2 h-auto"
+        >
+          <LogOut className="w-4 h-4" />
+        </Button>
+      </div>
+      
       {/* Mobile Menu Button */}
       <button
         onClick={toggleMobileSidebar}
@@ -66,6 +98,7 @@ export function BuffyApp() {
           onExport={exportChat}
           chatLogs={chatLogs}
           onChatSelect={handleChatSelect}
+          onLogout={handleLogout}
         />
       </div>
 

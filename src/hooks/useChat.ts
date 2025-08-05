@@ -433,7 +433,10 @@ export function useChat(existingSessionId?: string) {
     setTimeout(() => {
       messages.forEach(message => {
         // Add messages without triggering typing animation for existing messages
-        dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
+        dispatch({ type: 'ADD_MESSAGE', payload: { 
+          ...message, 
+          isLoaded: true  // This ensures no typewriter animation for loaded messages
+        } });
       });
     }, 100);
   }, [user?.id]);

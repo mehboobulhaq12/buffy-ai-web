@@ -165,7 +165,9 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
               <div
                 key={session.id}
                 className={`flex items-center gap-3 p-3 rounded-lg hover:bg-sidebar-accent cursor-pointer transition-all duration-300 group mb-2 animate-slide-in-right ${
-                  currentSessionId === session.id ? 'bg-sidebar-accent border-l-2 border-sidebar-primary shadow-lg' : ''
+                  currentSessionId === session.id 
+                    ? 'bg-primary/20 border-l-4 border-primary shadow-lg ring-1 ring-primary/30' 
+                    : 'hover:border-l-2 hover:border-sidebar-border/50'
                 }`}
                 style={{ animationDelay: `${index * 50}ms` }}
               >
@@ -212,14 +214,18 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
                     </div>
                   ) : (
                     <>
-                      <p className="text-sm font-medium text-sidebar-foreground truncate">
+                      <p className={`text-sm font-medium truncate ${
+                        currentSessionId === session.id ? 'text-primary font-semibold' : 'text-sidebar-foreground'
+                      }`}>
                         {session.session_name || 'Untitled Chat'}
                       </p>
-                      <p className="text-xs text-sidebar-foreground/70 font-medium">
+                      <p className={`text-xs font-medium ${
+                        currentSessionId === session.id ? 'text-primary/80' : 'text-sidebar-foreground/70'
+                      }`}>
                         {new Date(session.updated_at).toLocaleDateString()}
-                      </p>
-                    </>
-                  )}
+                       </p>
+                     </>
+                   )}
                 </div>
                 {editingSessionId !== session.id && !isCollapsed && (
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">

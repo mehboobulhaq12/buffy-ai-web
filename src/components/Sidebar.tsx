@@ -64,15 +64,37 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
   return (
     <div className={`${isCollapsed ? 'w-16' : 'w-full'} h-full bg-sidebar border-r border-sidebar-border flex flex-col transition-all duration-300`}>
       {/* Header - User Profile */}
-      <div className="p-4 border-b border-sidebar-border">
-        <div className="flex items-center gap-3 mb-3">
-          <Avatar className="w-10 h-10 flex-shrink-0">
-            <AvatarImage src="" />
-            <AvatarFallback className="bg-primary/10 text-primary">
-              {profile?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
-            </AvatarFallback>
-          </Avatar>
-          {!isCollapsed && (
+      <div className={`${isCollapsed ? 'p-2' : 'p-4'} border-b border-sidebar-border`}>
+        {isCollapsed ? (
+          <div className="flex flex-col items-center gap-2">
+            <Avatar className="w-8 h-8 flex-shrink-0">
+              <AvatarImage src="" />
+              <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                {profile?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
+              </AvatarFallback>
+            </Avatar>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                const newCollapsedState = !isCollapsed;
+                setIsCollapsed(newCollapsedState);
+                onSidebarCollapse(newCollapsedState);
+              }}
+              className="p-2 h-8 w-8 flex-shrink-0 hover:bg-sidebar-accent"
+              title="Expand sidebar"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-3 mb-3">
+            <Avatar className="w-10 h-10 flex-shrink-0">
+              <AvatarImage src="" />
+              <AvatarFallback className="bg-primary/10 text-primary">
+                {profile?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
+              </AvatarFallback>
+            </Avatar>
             <div className="flex-1 min-w-0">
               <h2 className="font-bold text-sidebar-foreground text-base truncate">
                 {profile?.name || user?.email || 'User'}
@@ -81,20 +103,21 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
                 {profile?.profession || 'Business Validator'}
               </p>
             </div>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              const newCollapsedState = !isCollapsed;
-              setIsCollapsed(newCollapsedState);
-              onSidebarCollapse(newCollapsedState);
-            }}
-            className="p-1 h-auto flex-shrink-0"
-          >
-            {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </Button>
-        </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                const newCollapsedState = !isCollapsed;
+                setIsCollapsed(newCollapsedState);
+                onSidebarCollapse(newCollapsedState);
+              }}
+              className="p-1 h-auto flex-shrink-0"
+              title="Collapse sidebar"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Primary Actions */}

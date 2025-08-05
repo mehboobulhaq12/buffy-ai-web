@@ -56,11 +56,10 @@ export function ChatWindow({ messages, onQuestionClick }: ChatWindowProps) {
               </h4>
               <div className="grid gap-3 max-w-3xl mx-auto">
                 {[
-                  'What are the most critical assumptions in my business model that could break it?',
-                  'How would a well-funded competitor easily beat this idea?',
-                  'What is the biggest blind spot I might have in my go-to-market strategy?',
-                  'What part of this idea would a skeptical investor immediately question?',
-                  'How does this solution fail under real-world user behavior and friction?'
+                  'I think my idea is fundable. Can you tear it apart like a VC?',
+                  'Want to hear a startup idea — tell me if it\'s trash?',
+                  'I think I found a broken part of the world — mind if I pitch the fix?',
+                  'Can you gut-check a business idea before I waste 6 months?'
                 ].map((question, index) => (
                   <button
                     key={index}

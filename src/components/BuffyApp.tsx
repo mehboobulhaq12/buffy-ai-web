@@ -26,9 +26,8 @@ export function BuffyApp() {
   };
 
   const handleChatSelect = (sessionId: string) => {
-    // Reload the component with the selected session
-    window.location.hash = `session=${sessionId}`;
-    window.location.reload();
+    // TODO: Implement loadChatSession from useChat hook
+    console.log('Loading chat session:', sessionId);
     setIsMobileSidebarOpen(false);
   };
 
@@ -62,9 +61,10 @@ export function BuffyApp() {
           variant="ghost"
           size="sm"
           onClick={handleLogout}
-          className="p-2 h-auto"
+          className="gap-2"
         >
           <LogOut className="w-4 h-4" />
+          Logout
         </Button>
       </div>
       
@@ -92,6 +92,7 @@ export function BuffyApp() {
           : 'fixed inset-y-0 left-0 w-80 z-40 transform -translate-x-full lg:translate-x-0'
         }
         transition-transform duration-300 ease-in-out
+        overflow-hidden
       `}>
         <Sidebar 
           onNewTest={handleNewTest}
@@ -103,7 +104,7 @@ export function BuffyApp() {
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col min-h-screen lg:ml-0">
+      <div className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${isMobileSidebarOpen ? 'lg:ml-0' : 'lg:ml-0'}`}>
         <div className="lg:hidden h-16"></div> {/* Spacer for mobile menu button */}
         <ChatHeader />
         <ChatWindow messages={messages} onQuestionClick={handleQuestionClick} />

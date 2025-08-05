@@ -64,6 +64,9 @@ export function BuffyApp() {
     }
   };
 
+  // Add state to track sidebar collapse status
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
   return (
     <div className="min-h-screen bg-background flex w-full relative">
       {/* Top bar with logout button */}
@@ -97,12 +100,13 @@ export function BuffyApp() {
 
       {/* Sidebar */}
       <div className={`
-        lg:w-1/4 lg:min-w-[300px] lg:max-w-[350px] lg:h-screen lg:sticky lg:top-0
+        ${isSidebarCollapsed ? 'lg:w-16' : 'lg:w-1/4 lg:min-w-[300px] lg:max-w-[350px]'} 
+        lg:h-screen lg:sticky lg:top-0
         ${isMobileSidebarOpen 
           ? 'fixed inset-y-0 left-0 w-80 z-30 transform translate-x-0' 
           : 'fixed inset-y-0 left-0 w-80 z-30 transform -translate-x-full lg:translate-x-0'
         }
-        transition-transform duration-300 ease-in-out
+        transition-all duration-300 ease-in-out
         overflow-hidden
       `}>
         <Sidebar 
@@ -115,11 +119,17 @@ export function BuffyApp() {
           currentSessionId={currentSessionId}
           onDeleteSession={deleteSession}
           onUpdateSessionName={updateSessionName}
+          onSidebarCollapse={setIsSidebarCollapsed}
         />
       </div>
 
       {/* Main Chat Area */}
-      <div className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${isMobileSidebarOpen ? 'lg:ml-0' : 'lg:ml-0'}`}>
+      <div className={`
+        flex-1 flex flex-col min-h-screen 
+        transition-all duration-300 ease-in-out
+        ${isMobileSidebarOpen ? 'lg:ml-0' : 'lg:ml-0'}
+        lg:ml-0
+      `}>
         <div className="lg:hidden h-16"></div> {/* Spacer for mobile menu button */}
         <ChatHeader />
         <ChatWindow messages={messages} onQuestionClick={handleQuestionClick} />

@@ -29,9 +29,10 @@ interface SidebarProps {
   currentSessionId?: string | null;
   onDeleteSession: (sessionId: string) => void;
   onUpdateSessionName: (sessionId: string, newName: string) => void;
+  onSidebarCollapse: (collapsed: boolean) => void;
 }
 
-export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions, loading, currentSessionId, onDeleteSession, onUpdateSessionName }: SidebarProps) {
+export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions, loading, currentSessionId, onDeleteSession, onUpdateSessionName, onSidebarCollapse }: SidebarProps) {
   const { user } = useAuth();
   const { profile } = useUserProfile();
   const { toast } = useToast();
@@ -84,7 +85,11 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setIsCollapsed(!isCollapsed)}
+            onClick={() => {
+              const newCollapsedState = !isCollapsed;
+              setIsCollapsed(newCollapsedState);
+              onSidebarCollapse(newCollapsedState);
+            }}
             className="p-1 h-auto flex-shrink-0"
           >
             {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}

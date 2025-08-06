@@ -70,13 +70,8 @@ export function FeedbackForm() {
   };
 
   return (
-    <div className="p-4 border-t border-border">
+    <div className="space-y-4">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <Label htmlFor="feedback-title" className="text-sm font-medium">
-            Send Feedback
-          </Label>
-        </div>
         
         <div>
           <Label htmlFor="feedback-name" className="text-xs text-muted-foreground">

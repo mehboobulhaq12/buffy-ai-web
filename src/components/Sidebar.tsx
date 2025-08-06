@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogOut, MessageSquare, Download, ChevronLeft, ChevronRight, Edit, Trash2, Check, X } from 'lucide-react';
+import { LogOut, MessageSquare, Download, ChevronLeft, ChevronRight, Edit, Trash2, Check, X, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -18,6 +18,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { FeedbackForm } from './FeedbackForm';
 
 interface SidebarProps {
@@ -308,9 +315,28 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
         </div>
       )}
 
-      {/* Feedback Form */}
+      {/* Feedback Button */}
       {!isCollapsed && (
-        <FeedbackForm />
+        <div className="p-4 border-t border-sidebar-border">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="w-full gap-2"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Send Feedback
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Send Feedback</DialogTitle>
+              </DialogHeader>
+              <FeedbackForm />
+            </DialogContent>
+          </Dialog>
+        </div>
       )}
 
       {/* Footer */}

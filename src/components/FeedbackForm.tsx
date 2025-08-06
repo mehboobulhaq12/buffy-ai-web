@@ -9,7 +9,7 @@ import { useUserProfile } from '@/hooks/useUserProfile';
 import { useAuth } from '@/hooks/useAuth';
 import { Send } from 'lucide-react';
 
-export function FeedbackForm() {
+export function FeedbackForm({ onClose }: { onClose?: () => void }) {
   const [feedback, setFeedback] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
@@ -57,6 +57,7 @@ export function FeedbackForm() {
       });
       
       setFeedback('');
+      onClose?.();
     } catch (error) {
       console.error('Error submitting feedback:', error);
       toast({

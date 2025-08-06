@@ -47,6 +47,7 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState('');
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
 
   const handleSignOut = async () => {
     const { error } = await supabase.auth.signOut();
@@ -318,7 +319,7 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
       {/* Feedback Button */}
       {!isCollapsed && (
         <div className="p-4 border-t border-sidebar-border">
-          <Dialog>
+          <Dialog open={isFeedbackOpen} onOpenChange={setIsFeedbackOpen}>
             <DialogTrigger asChild>
               <Button 
                 variant="outline" 
@@ -329,12 +330,12 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
                 Send Feedback
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle>Send Feedback</DialogTitle>
-              </DialogHeader>
-              <FeedbackForm />
-            </DialogContent>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Send Feedback</DialogTitle>
+            </DialogHeader>
+            <FeedbackForm onClose={() => setIsFeedbackOpen(false)} />
+          </DialogContent>
           </Dialog>
         </div>
       )}

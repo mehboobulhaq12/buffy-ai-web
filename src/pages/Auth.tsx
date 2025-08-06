@@ -40,12 +40,25 @@ export default function Auth() {
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState('');
   const [forgotPasswordLoading, setForgotPasswordLoading] = useState(false);
 
-  // Password validation schema
+  // Validation schemas
   const passwordSchema = z.string()
     .min(8, "Password must be at least 8 characters")
     .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
     .regex(/[a-z]/, "Password must contain at least one lowercase letter")
     .regex(/[0-9]/, "Password must contain at least one number");
+
+  const nameSchema = z.string()
+    .min(3, "Full name must be at least 3 characters")
+    .max(24, "Full name must not exceed 24 characters")
+    .regex(/^[A-Za-z]/, "Full name must start with a letter")
+    .regex(/^[A-Za-z\s.'-]+$/, "Full name can only contain letters, spaces, and basic punctuation (., ', -)")
+    .refine((val) => val.trim().length > 0, "Full name cannot be only whitespace");
+
+  const professionSchema = z.string()
+    .min(2, "Designation must be at least 2 characters")
+    .max(40, "Designation must not exceed 40 characters")
+    .regex(/^[A-Za-z\s]+$/, "Designation can only contain letters and spaces")
+    .refine((val) => val.trim().length > 0, "Designation cannot be only whitespace");
 
   const countries = [
     "Afghanistan", "Albania", "Algeria", "Argentina", "Australia", "Austria", "Bangladesh", "Belgium", 
@@ -112,6 +125,30 @@ export default function Auth() {
     }
   };
 
+  const validateName = (name: string) => {
+    try {
+      nameSchema.parse(name);
+      return { isValid: true, message: "" };
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return { isValid: false, message: error.issues[0].message };
+      }
+      return { isValid: false, message: "Invalid name" };
+    }
+  };
+
+  const validateProfession = (profession: string) => {
+    try {
+      professionSchema.parse(profession);
+      return { isValid: true, message: "" };
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return { isValid: false, message: error.issues[0].message };
+      }
+      return { isValid: false, message: "Invalid profession" };
+    }
+  };
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -121,6 +158,28 @@ export default function Auth() {
       toast({
         title: "Missing Information",
         description: "Please fill in all required fields.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate name
+    const nameValidation = validateName(signUpForm.name);
+    if (!nameValidation.isValid) {
+      toast({
+        title: "Invalid Name",
+        description: nameValidation.message,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate profession
+    const professionValidation = validateProfession(signUpForm.profession);
+    if (!professionValidation.isValid) {
+      toast({
+        title: "Invalid Designation",
+        description: professionValidation.message,
         variant: "destructive"
       });
       return;
@@ -366,7 +425,7 @@ export default function Auth() {
                     </Select>
                   </div>
                   <div>
-                    <Label htmlFor="signup-profession">Profession *</Label>
+                    <Label htmlFor="signup-profession">Designation *</Label>
                     <Input
                       id="signup-profession"
                       type="text"

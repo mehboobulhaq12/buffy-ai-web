@@ -9,10 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ChevronDown, Check, Search } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 interface Country {
   name: string;
@@ -162,10 +158,16 @@ const countryCodePatterns: { [key: string]: string } = {
   "355": "+355" // Albania
 };
 
+
 export default function PhoneInput({ value = "", onChange, placeholder = "Enter phone number", required = false }: PhoneInputProps) {
+  console.log("PhoneInput rendering", { value, placeholder, required });
+  console.log("Countries array:", countries);
+  
   const [selectedCountry, setSelectedCountry] = useState<Country>(countries[0]); // Default to US
   const [phoneNumber, setPhoneNumber] = useState("");
   const [open, setOpen] = useState(false);
+
+  console.log("Component state:", { selectedCountry, phoneNumber, open });
 
   // Format phone number according to country pattern
   const formatPhoneNumber = (number: string, format?: string) => {
@@ -249,52 +251,37 @@ export default function PhoneInput({ value = "", onChange, placeholder = "Enter 
   return (
     <div className="space-y-2">
       <Label htmlFor="phone-input">Phone Number {required && "*"}</Label>
-      <div className="flex gap-0 border border-input rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-ring">
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              role="combobox"
-              aria-expanded={open}
-              className="w-32 justify-between border-0 border-r border-input rounded-none bg-background hover:bg-accent"
-            >
+      <div className="flex gap-2">
+        <Select value={selectedCountry.code} onValueChange={(countryCode) => {
+          const country = countries.find(c => c.code === countryCode);
+          if (country) {
+            handleCountrySelect(country);
+          }
+        }}>
+          <SelectTrigger className="w-40 bg-background border-input">
+            <SelectValue>
               <div className="flex items-center gap-2">
                 <span className="text-lg">{selectedCountry.flag}</span>
                 <span className="text-sm font-medium">{selectedCountry.dialCode}</span>
               </div>
-              <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-80 p-0 bg-background border-border shadow-lg z-50">
-            <Command>
-              <CommandInput 
-                placeholder="Search countries..." 
-                className="h-9"
-              />
-              <CommandEmpty>No country found.</CommandEmpty>
-              <CommandGroup className="max-h-60 overflow-auto">
-                {countries.map((country) => (
-                  <CommandItem
-                    key={country.code}
-                    value={`${country.name} ${country.dialCode}`}
-                    onSelect={() => handleCountrySelect(country)}
-                    className="flex items-center gap-2 cursor-pointer"
-                  >
-                    <span className="text-lg">{country.flag}</span>
-                    <span className="text-sm truncate flex-1">{country.name}</span>
-                    <span className="text-sm text-muted-foreground font-mono">{country.dialCode}</span>
-                    <Check
-                      className={cn(
-                        "h-4 w-4",
-                        selectedCountry.code === country.code ? "opacity-100" : "opacity-0"
-                      )}
-                    />
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </Command>
-          </PopoverContent>
-        </Popover>
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent className="bg-background border-border shadow-lg z-50 max-h-60">
+            {countries.map((country) => (
+              <SelectItem 
+                key={country.code} 
+                value={country.code}
+                className="flex items-center gap-2 hover:bg-accent focus:bg-accent"
+              >
+                <div className="flex items-center gap-2 w-full">
+                  <span className="text-lg">{country.flag}</span>
+                  <span className="text-sm truncate flex-1">{country.name}</span>
+                  <span className="text-sm text-muted-foreground font-mono">{country.dialCode}</span>
+                </div>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         
         <Input
           id="phone-input"
@@ -302,7 +289,7 @@ export default function PhoneInput({ value = "", onChange, placeholder = "Enter 
           value={phoneNumber}
           onChange={handlePhoneNumberChange}
           placeholder={placeholder}
-          className="flex-1 border-0 rounded-none focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="flex-1"
           required={required}
         />
       </div>

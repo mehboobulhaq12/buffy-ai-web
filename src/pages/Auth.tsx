@@ -69,7 +69,7 @@ export default function Auth() {
     .refine((val) => val.trim().length > 0, "Company name cannot be only whitespace");
 
   const phoneSchema = z.string()
-    .regex(/^\+\d{1,4}\s?\d{10,15}$/, "Phone number must include country code and be 10-15 digits")
+    .regex(/^\+\d{1,4}\s?[\d\s\-()]{10,20}$/, "Phone number must include country code and be 10-15 digits")
     .optional()
     .or(z.literal(""));
 

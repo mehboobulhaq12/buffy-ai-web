@@ -175,7 +175,7 @@ export default function Auth() {
   };
 
   const validatePhone = (phone: string) => {
-    if (!phone.trim()) return { isValid: true, message: "" }; // Optional field
+    if (!phone || !phone.trim()) return { isValid: true, message: "" }; // Optional field
     try {
       phoneSchema.parse(phone);
       return { isValid: true, message: "" };

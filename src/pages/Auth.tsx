@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
+import PhoneInput from '@/components/PhoneInput';
 
 export default function Auth() {
   const { signIn, signUp } = useAuth();
@@ -68,7 +69,7 @@ export default function Auth() {
     .refine((val) => val.trim().length > 0, "Company name cannot be only whitespace");
 
   const phoneSchema = z.string()
-    .regex(/^\d{10,15}$/, "Phone number must be 10-15 digits")
+    .regex(/^\+\d{1,4}\d{10,15}$/, "Phone number must include country code and be 10-15 digits")
     .optional()
     .or(z.literal(""));
 
@@ -505,19 +506,11 @@ export default function Auth() {
                       required
                     />
                   </div>
-                  <div>
-                    <Label htmlFor="signup-phone">Phone Number</Label>
-                    <Input
-                      id="signup-phone"
-                      type="tel"
-                      value={signUpForm.phone}
-                      onChange={(e) => setSignUpForm(prev => ({ ...prev, phone: e.target.value }))}
-                      placeholder="e.g., 1234567890"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Optional. 10-15 digits only if provided
-                    </p>
-                  </div>
+                  <PhoneInput
+                    value={signUpForm.phone}
+                    onChange={(value) => setSignUpForm(prev => ({ ...prev, phone: value }))}
+                    placeholder="Enter phone number"
+                  />
                   <div>
                     <Label htmlFor="signup-password">Password *</Label>
                     <div className="relative">

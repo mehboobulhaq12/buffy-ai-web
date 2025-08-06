@@ -332,7 +332,10 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
             </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Send Feedback</DialogTitle>
+              <DialogTitle>We'd love your feedback!</DialogTitle>
+              <p className="text-sm text-muted-foreground mt-2">
+                Your thoughts help us make this better for you. It only takes a few seconds and means a lot!
+              </p>
             </DialogHeader>
             <FeedbackForm onClose={() => setIsFeedbackOpen(false)} />
           </DialogContent>

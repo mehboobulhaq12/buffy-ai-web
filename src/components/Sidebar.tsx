@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { FeedbackForm } from './FeedbackForm';
 
 interface SidebarProps {
   onNewTest: () => void;
@@ -305,6 +306,11 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
             </div>
           </div>
         </div>
+      )}
+
+      {/* Feedback Form */}
+      {!isCollapsed && (
+        <FeedbackForm />
       )}
 
       {/* Footer */}

@@ -9,13 +9,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ChevronDown } from 'lucide-react';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ChevronDown, Check, Search } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface Country {
   name: string;
   code: string;
   flag: string;
   dialCode: string;
+  format?: string; // Phone number format pattern
 }
 
 interface PhoneInputProps {
@@ -26,70 +30,70 @@ interface PhoneInputProps {
 }
 
 const countries: Country[] = [
-  { name: "United States", code: "US", flag: "🇺🇸", dialCode: "+1" },
-  { name: "United Kingdom", code: "GB", flag: "🇬🇧", dialCode: "+44" },
-  { name: "Canada", code: "CA", flag: "🇨🇦", dialCode: "+1" },
-  { name: "Australia", code: "AU", flag: "🇦🇺", dialCode: "+61" },
-  { name: "Germany", code: "DE", flag: "🇩🇪", dialCode: "+49" },
-  { name: "France", code: "FR", flag: "🇫🇷", dialCode: "+33" },
-  { name: "Italy", code: "IT", flag: "🇮🇹", dialCode: "+39" },
-  { name: "Spain", code: "ES", flag: "🇪🇸", dialCode: "+34" },
-  { name: "Netherlands", code: "NL", flag: "🇳🇱", dialCode: "+31" },
-  { name: "Belgium", code: "BE", flag: "🇧🇪", dialCode: "+32" },
-  { name: "Switzerland", code: "CH", flag: "🇨🇭", dialCode: "+41" },
-  { name: "Austria", code: "AT", flag: "🇦🇹", dialCode: "+43" },
-  { name: "Sweden", code: "SE", flag: "🇸🇪", dialCode: "+46" },
-  { name: "Norway", code: "NO", flag: "🇳🇴", dialCode: "+47" },
-  { name: "Denmark", code: "DK", flag: "🇩🇰", dialCode: "+45" },
-  { name: "Finland", code: "FI", flag: "🇫🇮", dialCode: "+358" },
-  { name: "Poland", code: "PL", flag: "🇵🇱", dialCode: "+48" },
-  { name: "Czech Republic", code: "CZ", flag: "🇨🇿", dialCode: "+420" },
-  { name: "Hungary", code: "HU", flag: "🇭🇺", dialCode: "+36" },
-  { name: "Romania", code: "RO", flag: "🇷🇴", dialCode: "+40" },
-  { name: "Bulgaria", code: "BG", flag: "🇧🇬", dialCode: "+359" },
-  { name: "Croatia", code: "HR", flag: "🇭🇷", dialCode: "+385" },
-  { name: "Greece", code: "GR", flag: "🇬🇷", dialCode: "+30" },
-  { name: "Portugal", code: "PT", flag: "🇵🇹", dialCode: "+351" },
-  { name: "Ireland", code: "IE", flag: "🇮🇪", dialCode: "+353" },
-  { name: "Israel", code: "IL", flag: "🇮🇱", dialCode: "+972" },
-  { name: "Turkey", code: "TR", flag: "🇹🇷", dialCode: "+90" },
-  { name: "Russia", code: "RU", flag: "🇷🇺", dialCode: "+7" },
-  { name: "Ukraine", code: "UA", flag: "🇺🇦", dialCode: "+380" },
-  { name: "India", code: "IN", flag: "🇮🇳", dialCode: "+91" },
-  { name: "China", code: "CN", flag: "🇨🇳", dialCode: "+86" },
-  { name: "Japan", code: "JP", flag: "🇯🇵", dialCode: "+81" },
-  { name: "South Korea", code: "KR", flag: "🇰🇷", dialCode: "+82" },
-  { name: "Singapore", code: "SG", flag: "🇸🇬", dialCode: "+65" },
-  { name: "Malaysia", code: "MY", flag: "🇲🇾", dialCode: "+60" },
-  { name: "Thailand", code: "TH", flag: "🇹🇭", dialCode: "+66" },
-  { name: "Philippines", code: "PH", flag: "🇵🇭", dialCode: "+63" },
-  { name: "Indonesia", code: "ID", flag: "🇮🇩", dialCode: "+62" },
-  { name: "Vietnam", code: "VN", flag: "🇻🇳", dialCode: "+84" },
-  { name: "Bangladesh", code: "BD", flag: "🇧🇩", dialCode: "+880" },
-  { name: "Pakistan", code: "PK", flag: "🇵🇰", dialCode: "+92" },
-  { name: "Iran", code: "IR", flag: "🇮🇷", dialCode: "+98" },
-  { name: "Iraq", code: "IQ", flag: "🇮🇶", dialCode: "+964" },
-  { name: "Saudi Arabia", code: "SA", flag: "🇸🇦", dialCode: "+966" },
-  { name: "United Arab Emirates", code: "AE", flag: "🇦🇪", dialCode: "+971" },
-  { name: "Qatar", code: "QA", flag: "🇶🇦", dialCode: "+974" },
-  { name: "Kuwait", code: "KW", flag: "🇰🇼", dialCode: "+965" },
-  { name: "Lebanon", code: "LB", flag: "🇱🇧", dialCode: "+961" },
-  { name: "Jordan", code: "JO", flag: "🇯🇴", dialCode: "+962" },
-  { name: "Egypt", code: "EG", flag: "🇪🇬", dialCode: "+20" },
-  { name: "Morocco", code: "MA", flag: "🇲🇦", dialCode: "+212" },
-  { name: "Algeria", code: "DZ", flag: "🇩🇿", dialCode: "+213" },
-  { name: "South Africa", code: "ZA", flag: "🇿🇦", dialCode: "+27" },
-  { name: "Nigeria", code: "NG", flag: "🇳🇬", dialCode: "+234" },
-  { name: "Kenya", code: "KE", flag: "🇰🇪", dialCode: "+254" },
-  { name: "Brazil", code: "BR", flag: "🇧🇷", dialCode: "+55" },
-  { name: "Argentina", code: "AR", flag: "🇦🇷", dialCode: "+54" },
-  { name: "Chile", code: "CL", flag: "🇨🇱", dialCode: "+56" },
-  { name: "Colombia", code: "CO", flag: "🇨🇴", dialCode: "+57" },
-  { name: "Peru", code: "PE", flag: "🇵🇪", dialCode: "+51" },
-  { name: "Mexico", code: "MX", flag: "🇲🇽", dialCode: "+52" },
-  { name: "New Zealand", code: "NZ", flag: "🇳🇿", dialCode: "+64" },
-  { name: "Afghanistan", code: "AF", flag: "🇦🇫", dialCode: "+93" },
-  { name: "Albania", code: "AL", flag: "🇦🇱", dialCode: "+355" }
+  { name: "United States", code: "US", flag: "🇺🇸", dialCode: "+1", format: "XXX-XXX-XXXX" },
+  { name: "United Kingdom", code: "GB", flag: "🇬🇧", dialCode: "+44", format: "XXXX XXX XXXX" },
+  { name: "Canada", code: "CA", flag: "🇨🇦", dialCode: "+1", format: "XXX-XXX-XXXX" },
+  { name: "Australia", code: "AU", flag: "🇦🇺", dialCode: "+61", format: "XXX XXX XXX" },
+  { name: "Germany", code: "DE", flag: "🇩🇪", dialCode: "+49", format: "XXX XXXXXXX" },
+  { name: "France", code: "FR", flag: "🇫🇷", dialCode: "+33", format: "X XX XX XX XX" },
+  { name: "Italy", code: "IT", flag: "🇮🇹", dialCode: "+39", format: "XXX XXX XXXX" },
+  { name: "Spain", code: "ES", flag: "🇪🇸", dialCode: "+34", format: "XXX XXX XXX" },
+  { name: "Netherlands", code: "NL", flag: "🇳🇱", dialCode: "+31", format: "X XXXX XXXX" },
+  { name: "Belgium", code: "BE", flag: "🇧🇪", dialCode: "+32", format: "XXX XX XX XX" },
+  { name: "Switzerland", code: "CH", flag: "🇨🇭", dialCode: "+41", format: "XX XXX XX XX" },
+  { name: "Austria", code: "AT", flag: "🇦🇹", dialCode: "+43", format: "XXX XXXXXXX" },
+  { name: "Sweden", code: "SE", flag: "🇸🇪", dialCode: "+46", format: "XX XXX XX XX" },
+  { name: "Norway", code: "NO", flag: "🇳🇴", dialCode: "+47", format: "XXX XX XXX" },
+  { name: "Denmark", code: "DK", flag: "🇩🇰", dialCode: "+45", format: "XX XX XX XX" },
+  { name: "Finland", code: "FI", flag: "🇫🇮", dialCode: "+358", format: "XX XXX XXXX" },
+  { name: "Poland", code: "PL", flag: "🇵🇱", dialCode: "+48", format: "XXX XXX XXX" },
+  { name: "Czech Republic", code: "CZ", flag: "🇨🇿", dialCode: "+420", format: "XXX XXX XXX" },
+  { name: "Hungary", code: "HU", flag: "🇭🇺", dialCode: "+36", format: "XX XXX XXXX" },
+  { name: "Romania", code: "RO", flag: "🇷🇴", dialCode: "+40", format: "XXX XXX XXX" },
+  { name: "Bulgaria", code: "BG", flag: "🇧🇬", dialCode: "+359", format: "XX XXX XXXX" },
+  { name: "Croatia", code: "HR", flag: "🇭🇷", dialCode: "+385", format: "XX XXX XXXX" },
+  { name: "Greece", code: "GR", flag: "🇬🇷", dialCode: "+30", format: "XXX XXX XXXX" },
+  { name: "Portugal", code: "PT", flag: "🇵🇹", dialCode: "+351", format: "XXX XXX XXX" },
+  { name: "Ireland", code: "IE", flag: "🇮🇪", dialCode: "+353", format: "XX XXX XXXX" },
+  { name: "Israel", code: "IL", flag: "🇮🇱", dialCode: "+972", format: "XX-XXX-XXXX" },
+  { name: "Turkey", code: "TR", flag: "🇹🇷", dialCode: "+90", format: "XXX XXX XX XX" },
+  { name: "Russia", code: "RU", flag: "🇷🇺", dialCode: "+7", format: "XXX XXX-XX-XX" },
+  { name: "Ukraine", code: "UA", flag: "🇺🇦", dialCode: "+380", format: "XX XXX XX XX" },
+  { name: "India", code: "IN", flag: "🇮🇳", dialCode: "+91", format: "XXXXX XXXXX" },
+  { name: "China", code: "CN", flag: "🇨🇳", dialCode: "+86", format: "XXX XXXX XXXX" },
+  { name: "Japan", code: "JP", flag: "🇯🇵", dialCode: "+81", format: "XX-XXXX-XXXX" },
+  { name: "South Korea", code: "KR", flag: "🇰🇷", dialCode: "+82", format: "XX-XXXX-XXXX" },
+  { name: "Singapore", code: "SG", flag: "🇸🇬", dialCode: "+65", format: "XXXX XXXX" },
+  { name: "Malaysia", code: "MY", flag: "🇲🇾", dialCode: "+60", format: "XX-XXX XXXX" },
+  { name: "Thailand", code: "TH", flag: "🇹🇭", dialCode: "+66", format: "XX XXX XXXX" },
+  { name: "Philippines", code: "PH", flag: "🇵🇭", dialCode: "+63", format: "XXX XXX XXXX" },
+  { name: "Indonesia", code: "ID", flag: "🇮🇩", dialCode: "+62", format: "XXX-XXXX-XXXX" },
+  { name: "Vietnam", code: "VN", flag: "🇻🇳", dialCode: "+84", format: "XXX XXX XXXX" },
+  { name: "Bangladesh", code: "BD", flag: "🇧🇩", dialCode: "+880", format: "XXXX-XXXXXX" },
+  { name: "Pakistan", code: "PK", flag: "🇵🇰", dialCode: "+92", format: "XXX-XXXXXXX" },
+  { name: "Iran", code: "IR", flag: "🇮🇷", dialCode: "+98", format: "XXX XXX XXXX" },
+  { name: "Iraq", code: "IQ", flag: "🇮🇶", dialCode: "+964", format: "XXX XXX XXXX" },
+  { name: "Saudi Arabia", code: "SA", flag: "🇸🇦", dialCode: "+966", format: "XX XXX XXXX" },
+  { name: "United Arab Emirates", code: "AE", flag: "🇦🇪", dialCode: "+971", format: "XX XXX XXXX" },
+  { name: "Qatar", code: "QA", flag: "🇶🇦", dialCode: "+974", format: "XXXX XXXX" },
+  { name: "Kuwait", code: "KW", flag: "🇰🇼", dialCode: "+965", format: "XXXX XXXX" },
+  { name: "Lebanon", code: "LB", flag: "🇱🇧", dialCode: "+961", format: "XX XXX XXX" },
+  { name: "Jordan", code: "JO", flag: "🇯🇴", dialCode: "+962", format: "X XXXX XXXX" },
+  { name: "Egypt", code: "EG", flag: "🇪🇬", dialCode: "+20", format: "XXX XXX XXXX" },
+  { name: "Morocco", code: "MA", flag: "🇲🇦", dialCode: "+212", format: "XXX-XXXXXX" },
+  { name: "Algeria", code: "DZ", flag: "🇩🇿", dialCode: "+213", format: "XXX XX XX XX" },
+  { name: "South Africa", code: "ZA", flag: "🇿🇦", dialCode: "+27", format: "XX XXX XXXX" },
+  { name: "Nigeria", code: "NG", flag: "🇳🇬", dialCode: "+234", format: "XXX XXX XXXX" },
+  { name: "Kenya", code: "KE", flag: "🇰🇪", dialCode: "+254", format: "XXX XXXXXX" },
+  { name: "Brazil", code: "BR", flag: "🇧🇷", dialCode: "+55", format: "XX XXXXX-XXXX" },
+  { name: "Argentina", code: "AR", flag: "🇦🇷", dialCode: "+54", format: "XX XXXX-XXXX" },
+  { name: "Chile", code: "CL", flag: "🇨🇱", dialCode: "+56", format: "X XXXX XXXX" },
+  { name: "Colombia", code: "CO", flag: "🇨🇴", dialCode: "+57", format: "XXX XXXXXXX" },
+  { name: "Peru", code: "PE", flag: "🇵🇪", dialCode: "+51", format: "XXX XXX XXX" },
+  { name: "Mexico", code: "MX", flag: "🇲🇽", dialCode: "+52", format: "XX XXXX XXXX" },
+  { name: "New Zealand", code: "NZ", flag: "🇳🇿", dialCode: "+64", format: "XX XXX XXXX" },
+  { name: "Afghanistan", code: "AF", flag: "🇦🇫", dialCode: "+93", format: "XX XXX XXXX" },
+  { name: "Albania", code: "AL", flag: "🇦🇱", dialCode: "+355", format: "XX XXX XXXX" }
 ];
 
 // Common country codes for auto-detection
@@ -161,6 +165,27 @@ const countryCodePatterns: { [key: string]: string } = {
 export default function PhoneInput({ value = "", onChange, placeholder = "Enter phone number", required = false }: PhoneInputProps) {
   const [selectedCountry, setSelectedCountry] = useState<Country>(countries[0]); // Default to US
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [open, setOpen] = useState(false);
+
+  // Format phone number according to country pattern
+  const formatPhoneNumber = (number: string, format?: string) => {
+    if (!format) return number;
+    
+    const digits = number.replace(/\D/g, '');
+    let formatted = '';
+    let digitIndex = 0;
+    
+    for (let i = 0; i < format.length && digitIndex < digits.length; i++) {
+      if (format[i] === 'X') {
+        formatted += digits[digitIndex];
+        digitIndex++;
+      } else {
+        formatted += format[i];
+      }
+    }
+    
+    return formatted;
+  };
 
   // Auto-detect country code from phone number
   const detectCountryFromNumber = (number: string) => {
@@ -175,16 +200,18 @@ export default function PhoneInput({ value = "", onChange, placeholder = "Enter 
           setSelectedCountry(country);
           // Remove the country code from the number
           const remainingNumber = digits.substring(code.length);
-          setPhoneNumber(remainingNumber);
-          onChange?.(dialCode + remainingNumber);
+          const formattedNumber = formatPhoneNumber(remainingNumber, country.format);
+          setPhoneNumber(formattedNumber);
+          onChange?.(dialCode + ' ' + formattedNumber);
           return;
         }
       }
     }
     
     // If no country code detected, treat as local number
-    setPhoneNumber(digits);
-    onChange?.(selectedCountry.dialCode + digits);
+    const formattedNumber = formatPhoneNumber(digits, selectedCountry.format);
+    setPhoneNumber(formattedNumber);
+    onChange?.(selectedCountry.dialCode + ' ' + formattedNumber);
   };
 
   const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -194,57 +221,80 @@ export default function PhoneInput({ value = "", onChange, placeholder = "Enter 
     if (inputValue.startsWith('+')) {
       detectCountryFromNumber(inputValue.substring(1));
     } else {
-      // Remove non-digits and limit length
+      // Remove all non-digits and limit length
       const digits = inputValue.replace(/\D/g, '').substring(0, 15);
-      setPhoneNumber(digits);
-      onChange?.(selectedCountry.dialCode + digits);
+      const formattedNumber = formatPhoneNumber(digits, selectedCountry.format);
+      setPhoneNumber(formattedNumber);
+      onChange?.(selectedCountry.dialCode + ' ' + formattedNumber);
     }
   };
 
-  const handleCountryChange = (countryCode: string) => {
-    const country = countries.find(c => c.code === countryCode);
-    if (country) {
-      setSelectedCountry(country);
-      onChange?.(country.dialCode + phoneNumber);
-    }
+  const handleCountrySelect = (country: Country) => {
+    setSelectedCountry(country);
+    const formattedNumber = formatPhoneNumber(phoneNumber.replace(/\D/g, ''), country.format);
+    setPhoneNumber(formattedNumber);
+    onChange?.(country.dialCode + ' ' + formattedNumber);
+    setOpen(false);
   };
 
   // Initialize from value prop
   useEffect(() => {
-    if (value && value !== selectedCountry.dialCode + phoneNumber) {
-      detectCountryFromNumber(value);
+    if (value && value !== selectedCountry.dialCode + ' ' + phoneNumber) {
+      if (value.startsWith('+')) {
+        detectCountryFromNumber(value.substring(1));
+      }
     }
   }, [value]);
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="phone-input">Phone Number {!required && "(Optional)"}</Label>
-      <div className="flex gap-2">
-        <Select value={selectedCountry.code} onValueChange={handleCountryChange}>
-          <SelectTrigger className="w-48 bg-background border-input">
-            <SelectValue>
+      <Label htmlFor="phone-input">Phone Number {required && "*"}</Label>
+      <div className="flex gap-0 border border-input rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-ring">
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              role="combobox"
+              aria-expanded={open}
+              className="w-32 justify-between border-0 border-r border-input rounded-none bg-background hover:bg-accent"
+            >
               <div className="flex items-center gap-2">
                 <span className="text-lg">{selectedCountry.flag}</span>
                 <span className="text-sm font-medium">{selectedCountry.dialCode}</span>
               </div>
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent className="bg-background border-border shadow-lg z-50 max-h-60">
-            {countries.map((country) => (
-              <SelectItem 
-                key={country.code} 
-                value={country.code}
-                className="flex items-center gap-2 hover:bg-accent focus:bg-accent"
-              >
-                <div className="flex items-center gap-2 w-full">
-                  <span className="text-lg">{country.flag}</span>
-                  <span className="text-sm truncate flex-1">{country.name}</span>
-                  <span className="text-sm text-muted-foreground font-mono">{country.dialCode}</span>
-                </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+              <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80 p-0 bg-background border-border shadow-lg z-50">
+            <Command>
+              <CommandInput 
+                placeholder="Search countries..." 
+                className="h-9"
+              />
+              <CommandEmpty>No country found.</CommandEmpty>
+              <CommandGroup className="max-h-60 overflow-auto">
+                {countries.map((country) => (
+                  <CommandItem
+                    key={country.code}
+                    value={`${country.name} ${country.dialCode}`}
+                    onSelect={() => handleCountrySelect(country)}
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
+                    <span className="text-lg">{country.flag}</span>
+                    <span className="text-sm truncate flex-1">{country.name}</span>
+                    <span className="text-sm text-muted-foreground font-mono">{country.dialCode}</span>
+                    <Check
+                      className={cn(
+                        "h-4 w-4",
+                        selectedCountry.code === country.code ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </Command>
+          </PopoverContent>
+        </Popover>
         
         <Input
           id="phone-input"
@@ -252,7 +302,7 @@ export default function PhoneInput({ value = "", onChange, placeholder = "Enter 
           value={phoneNumber}
           onChange={handlePhoneNumberChange}
           placeholder={placeholder}
-          className="flex-1"
+          className="flex-1 border-0 rounded-none focus-visible:ring-0 focus-visible:ring-offset-0"
           required={required}
         />
       </div>

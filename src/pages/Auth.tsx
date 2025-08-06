@@ -30,7 +30,8 @@ export default function Auth() {
     confirmPassword: '',
     country: '',
     profession: '',
-    company: ''
+    company: '',
+    phone: ''
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -59,6 +60,17 @@ export default function Auth() {
     .max(40, "Designation must not exceed 40 characters")
     .regex(/^[A-Za-z\s]+$/, "Designation can only contain letters and spaces")
     .refine((val) => val.trim().length > 0, "Designation cannot be only whitespace");
+
+  const companySchema = z.string()
+    .min(2, "Company name must be at least 2 characters")
+    .max(60, "Company name must not exceed 60 characters")
+    .regex(/^[A-Za-z0-9\s&.-]+$/, "Company name can only contain letters, numbers, spaces, and basic characters (&, -, .)")
+    .refine((val) => val.trim().length > 0, "Company name cannot be only whitespace");
+
+  const phoneSchema = z.string()
+    .regex(/^\d{10,15}$/, "Phone number must be 10-15 digits")
+    .optional()
+    .or(z.literal(""));
 
   const countries = [
     "Afghanistan", "Albania", "Algeria", "Argentina", "Australia", "Austria", "Bangladesh", "Belgium", 
@@ -149,6 +161,31 @@ export default function Auth() {
     }
   };
 
+  const validateCompany = (company: string) => {
+    try {
+      companySchema.parse(company);
+      return { isValid: true, message: "" };
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return { isValid: false, message: error.issues[0].message };
+      }
+      return { isValid: false, message: "Invalid company name" };
+    }
+  };
+
+  const validatePhone = (phone: string) => {
+    if (!phone.trim()) return { isValid: true, message: "" }; // Optional field
+    try {
+      phoneSchema.parse(phone);
+      return { isValid: true, message: "" };
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return { isValid: false, message: error.issues[0].message };
+      }
+      return { isValid: false, message: "Invalid phone number" };
+    }
+  };
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -185,6 +222,28 @@ export default function Auth() {
       return;
     }
 
+    // Validate company
+    const companyValidation = validateCompany(signUpForm.company);
+    if (!companyValidation.isValid) {
+      toast({
+        title: "Invalid Company Name",
+        description: companyValidation.message,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate phone (optional)
+    const phoneValidation = validatePhone(signUpForm.phone);
+    if (!phoneValidation.isValid) {
+      toast({
+        title: "Invalid Phone Number",
+        description: phoneValidation.message,
+        variant: "destructive"
+      });
+      return;
+    }
+
     // Validate password
     const passwordValidation = validatePassword(signUpForm.password);
     if (!passwordValidation.isValid) {
@@ -212,7 +271,7 @@ export default function Auth() {
         signUpForm.email, 
         signUpForm.password, 
         signUpForm.name,
-        undefined, // phone
+        signUpForm.phone || undefined,
         signUpForm.country,
         signUpForm.profession,
         signUpForm.company
@@ -445,6 +504,19 @@ export default function Auth() {
                       placeholder="e.g., Google, Stanford University"
                       required
                     />
+                  </div>
+                  <div>
+                    <Label htmlFor="signup-phone">Phone Number</Label>
+                    <Input
+                      id="signup-phone"
+                      type="tel"
+                      value={signUpForm.phone}
+                      onChange={(e) => setSignUpForm(prev => ({ ...prev, phone: e.target.value }))}
+                      placeholder="e.g., 1234567890"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Optional. 10-15 digits only if provided
+                    </p>
                   </div>
                   <div>
                     <Label htmlFor="signup-password">Password *</Label>

@@ -52,8 +52,8 @@ export function FeedbackForm() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Thank you for your feedback! We appreciate your input.",
+        title: "Thanks! Your feedback makes a big difference. 🙌",
+        description: "",
       });
       
       setFeedback('');
@@ -103,7 +103,7 @@ export function FeedbackForm() {
           </Label>
           <Textarea
             id="feedback-message"
-            placeholder="Please share your feedback, suggestions, or report any issues..."
+            placeholder="Your thoughts help us make this better for you. It only takes a few seconds and means a lot!"
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
             className="min-h-[100px] text-sm resize-none"

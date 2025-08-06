@@ -344,12 +344,12 @@ export default function Auth() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <img 
-            src="/lovable-uploads/430d7ebf-2d61-422c-8fc7-ea5be406255b.png" 
-            alt="Effect3 Logo" 
+            src="/lovable-uploads/c89a41a6-9d3e-4311-a64d-c881a6c5c98e.png" 
+            alt="Buffy Avatar" 
             className="w-16 h-16 mx-auto mb-4 rounded-full"
           />
-          <h1 className="text-2xl font-bold text-foreground">Welcome to EFFECT3</h1>
-          <p className="text-muted-foreground">Your Business Validation Agent</p>
+          <h1 className="text-2xl font-bold text-foreground">Welcome to Buffy</h1>
+          <p className="text-muted-foreground">Powered by Effect3</p>
         </div>
 
         <Card>

@@ -19,11 +19,28 @@ const Index = () => {
         // User is authenticated, disable guest mode
         setIsGuestMode(false);
       } else {
-        // User is not authenticated, enable guest mode
+        // User is not authenticated, enable guest mode (no automatic redirect)
         setIsGuestMode(true);
       }
     }
   }, [user, loading]);
+
+  // Handle session expiry - only redirect if user was previously authenticated
+  useEffect(() => {
+    if (!loading && !user && !isGuestMode) {
+      // Only redirect to auth if this was an authenticated session that expired
+      const wasAuthenticated = localStorage.getItem('was-authenticated');
+      if (wasAuthenticated) {
+        localStorage.removeItem('was-authenticated');
+        navigate('/auth?reason=session-expired');
+      }
+    }
+    
+    // Track authentication state
+    if (user) {
+      localStorage.setItem('was-authenticated', 'true');
+    }
+  }, [user, loading, isGuestMode, navigate]);
 
   if (loading) {
     return (

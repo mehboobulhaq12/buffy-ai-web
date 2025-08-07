@@ -76,8 +76,14 @@ export function useGuestSession() {
   }, []);
 
   const addGuestMessage = useCallback((message: ChatMessage) => {
+    console.log('🔧 addGuestMessage called:', {
+      hasGuestSession: !!guestSession,
+      messageFrom: message.from,
+      messagePreview: message.message.slice(0, 30)
+    });
+    
     if (!guestSession) {
-      console.log('❌ No guest session available');
+      console.log('❌ No guest session available in addGuestMessage');
       return false;
     }
     
@@ -87,13 +93,14 @@ export function useGuestSession() {
     const currentUserMessageCount = guestSession.messages.filter(msg => msg.from === 'user').length;
     const newUserMessageCount = isUserMessage ? currentUserMessageCount + 1 : currentUserMessageCount;
     
-    console.log('🔍 addGuestMessage:', {
+    console.log('🔍 addGuestMessage detailed check:', {
       isUserMessage,
       storedMessageCount: guestSession.messageCount,
       currentUserMessageCount,
       newUserMessageCount,
       maxMessages: MAX_GUEST_MESSAGES,
-      wouldExceedLimit: isUserMessage && newUserMessageCount > MAX_GUEST_MESSAGES
+      wouldExceedLimit: isUserMessage && newUserMessageCount > MAX_GUEST_MESSAGES,
+      currentMessages: guestSession.messages.map(msg => ({ from: msg.from, preview: msg.message.slice(0, 20) }))
     });
     
     // Check if adding this user message would exceed the limit
@@ -115,13 +122,15 @@ export function useGuestSession() {
       oldStoredCount: guestSession.messageCount,
       newMessageCount: updatedSession.messageCount,
       messageType: isUserMessage ? 'user' : 'bot',
-      totalMessages: updatedSession.messages.length
+      totalMessages: updatedSession.messages.length,
+      messageAdded: { from: message.from, id: message.id }
     });
 
     setGuestSession(updatedSession);
     localStorage.setItem(GUEST_SESSION_KEY, JSON.stringify(updatedSession));
     
     if (newUserMessageCount >= MAX_GUEST_MESSAGES) {
+      console.log('🚫 Setting guest limit reached to true');
       setIsGuestLimitReached(true);
     }
     

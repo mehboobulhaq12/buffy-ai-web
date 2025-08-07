@@ -223,7 +223,17 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
 
     // Handle guest mode storage FIRST to check limit
     if (isGuestMode && guestSession) {
+      console.log('🎯 useChat: About to add user message to guest session:', {
+        userMessage: { from: userMessage.from, preview: userMessage.message.slice(0, 30) },
+        currentGuestMessages: guestSession.getGuestMessages().length,
+        currentUserMessages: guestSession.getGuestMessages().filter((msg: any) => msg.from === 'user').length
+      });
       const added = guestSession.addGuestMessage(userMessage);
+      console.log('🎯 useChat: Guest message add result:', {
+        added,
+        newGuestMessages: guestSession.getGuestMessages().length,
+        newUserMessages: guestSession.getGuestMessages().filter((msg: any) => msg.from === 'user').length
+      });
       if (!added) {
         console.log('❌ Guest message limit reached during add');
         return false; // Guest limit reached
@@ -365,8 +375,21 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
 
         // Handle guest mode storage for BUFFY message
         if (isGuestMode && guestSession) {
-          console.log('💾 Adding Buffy message to guest storage');
-          guestSession.addGuestMessage(buffyMessage);
+          console.log('🤖 useChat: Adding Buffy message to guest storage:', {
+            buffyMessage: { from: buffyMessage.from, preview: buffyMessage.message.slice(0, 30) },
+            beforeAdd: {
+              total: guestSession.getGuestMessages().length,
+              userCount: guestSession.getGuestMessages().filter((msg: any) => msg.from === 'user').length
+            }
+          });
+          const added = guestSession.addGuestMessage(buffyMessage);
+          console.log('🤖 useChat: Buffy message add result:', {
+            added,
+            afterAdd: {
+              total: guestSession.getGuestMessages().length,
+              userCount: guestSession.getGuestMessages().filter((msg: any) => msg.from === 'user').length
+            }
+          });
         }
 
         // Save BUFFY message to database (skip for guest mode)

@@ -188,9 +188,10 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
   const sendMessage = useCallback(async (message: string) => {
     if (!message.trim()) return false;
 
-    // Check guest mode limitations first
+    // Check guest mode limitations first - return false to trigger signup modal
     if (isGuestMode && guestSession) {
       if (!guestSession.canSendMessage()) {
+        console.log('❌ Guest cannot send message - limit reached');
         return false;
       }
     }

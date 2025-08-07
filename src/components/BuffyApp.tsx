@@ -60,8 +60,14 @@ export function BuffyApp({ isGuestMode = false, guestSession }: BuffyAppProps) {
   };
 
   const handleQuestionClick = (question: string) => {
+    // Check guest limit before sending
+    if (isGuestMode && guestSession && !guestSession.canSendMessage()) {
+      setShowGuestSignupModal(true);
+      return;
+    }
+    
     const success = sendMessage(question);
-    if (!success && isGuestMode && guestSession?.isGuestLimitReached) {
+    if (!success && isGuestMode) {
       setShowGuestSignupModal(true);
       return;
     }

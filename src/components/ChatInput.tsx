@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface ChatInputProps {
-  onSendMessage: (message: string) => void;
+  onSendMessage: (message: string) => boolean | Promise<boolean>;
   onStopGeneration: () => void;
   isLoading: boolean;
   error: string | null;
@@ -42,8 +42,13 @@ export function ChatInput({
         onGuestLimitReached?.();
         return;
       }
-      onSendMessage(message.trim());
-      setMessage('');
+      const success = onSendMessage(message.trim());
+      if (success !== false) {
+        setMessage('');
+      } else if (isGuestMode) {
+        // If sendMessage returns false in guest mode, it means limit reached
+        onGuestLimitReached?.();
+      }
     }
   };
 

@@ -15,7 +15,7 @@ interface GuestSignupModalProps {
 
 export function GuestSignupModal({ isOpen, onClose, onSignupSuccess }: GuestSignupModalProps) {
   const [isLoading, setIsLoading] = useState(false);
-  const [mode, setMode] = useState<'signin' | 'signup'>('signup');
+  const [mode, setMode] = useState<'initial' | 'signin' | 'signup'>('initial');
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -63,8 +63,8 @@ export function GuestSignupModal({ isOpen, onClose, onSignupSuccess }: GuestSign
     }
   };
 
-  const toggleMode = () => {
-    setMode(mode === 'signin' ? 'signup' : 'signin');
+  const handleSignUpClick = () => {
+    setMode('signup');
   };
 
   return (
@@ -75,19 +75,35 @@ export function GuestSignupModal({ isOpen, onClose, onSignupSuccess }: GuestSign
             <MessageCircle className="w-8 h-8 text-primary-foreground" />
           </div>
           <DialogTitle className="text-2xl font-bold">
-            Continue Your Idea Journey
+            Let's keep the conversation going!
           </DialogTitle>
           <DialogDescription className="text-center">
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <span>You've reached your free message limit</span>
-            </div>
-            Sign up to continue chatting with Buffy and bring your ideas to life!
+            To continue chatting with Buffy and save your progress, please sign up.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-6">
-          {mode === 'signup' && (
+        {mode === 'initial' && (
+          <div className="space-y-4 mt-6">
+            <Button 
+              onClick={handleSignUpClick}
+              className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70" 
+            >
+              Sign Up to Continue
+            </Button>
+
+            <Button 
+              onClick={onClose}
+              variant="outline"
+              className="w-full"
+            >
+              Maybe Later
+            </Button>
+          </div>
+        )}
+
+
+        {mode === 'signup' && (
+          <form onSubmit={handleSubmit} className="space-y-4 mt-6">
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <Input
@@ -99,60 +115,112 @@ export function GuestSignupModal({ isOpen, onClose, onSignupSuccess }: GuestSign
                 required
               />
             </div>
-          )}
-          
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="Enter your email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              required
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="Enter your password"
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              required
-            />
-          </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="Enter your email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                required
+              />
+            </div>
 
-          <Button 
-            type="submit" 
-            className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70" 
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {mode === 'signup' ? 'Creating Account...' : 'Signing In...'}
-              </>
-            ) : (
-              <>
-                {mode === 'signup' ? 'Create Account & Continue' : 'Sign In & Continue'}
-              </>
-            )}
-          </Button>
-
-          <div className="text-center text-sm text-muted-foreground">
-            {mode === 'signup' ? 'Already have an account?' : "Don't have an account?"}{' '}
-            <button
-              type="button"
-              onClick={toggleMode}
-              className="text-primary hover:underline font-medium"
+            <Button 
+              type="submit" 
+              className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70" 
+              disabled={isLoading}
             >
-              {mode === 'signup' ? 'Sign in' : 'Sign up'}
-            </button>
-          </div>
-        </form>
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating Account...
+                </>
+              ) : (
+                'Create Account & Continue'
+              )}
+            </Button>
+
+            <div className="text-center text-sm text-muted-foreground">
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => setMode('signin')}
+                className="text-primary hover:underline font-medium"
+              >
+                Sign in
+              </button>
+            </div>
+          </form>
+        )}
+
+        {mode === 'signin' && (
+          <form onSubmit={handleSubmit} className="space-y-4 mt-6">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="Enter your email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                required
+              />
+            </div>
+
+            <Button 
+              type="submit" 
+              className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70" 
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Signing In...
+                </>
+              ) : (
+                'Sign In & Continue'
+              )}
+            </Button>
+
+            <div className="text-center text-sm text-muted-foreground">
+              Don't have an account?{' '}
+              <button
+                type="button"
+                onClick={() => setMode('signup')}
+                className="text-primary hover:underline font-medium"
+              >
+                Sign up
+              </button>
+            </div>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   );

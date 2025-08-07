@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu, X, LogOut, MessageCircle } from 'lucide-react';
+import { Menu, X, LogOut, MessageCircle, UserPlus, LogIn } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { ChatHeader } from './ChatHeader';
 import { ChatWindow } from './ChatWindow';
@@ -105,16 +105,17 @@ export function BuffyApp({ isGuestMode = false, guestSession }: BuffyAppProps) {
 
   return (
     <div className="min-h-screen bg-background flex w-full relative">
-      {/* Top bar with status and logout/signup button */}
+      {/* Top bar with status and auth buttons */}
       <div className="fixed top-4 right-4 z-40 lg:z-50 flex items-center gap-3">
-        {/* Guest mode message counter */}
+        {/* Guest mode: message counter and auth buttons */}
         {isGuestMode && guestSession && (
           <div className="flex items-center gap-2">
             <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
               <MessageCircle className="w-3 h-3 mr-1" />
               {guestSession.getRemainingMessages()}/{guestSession.maxMessages} free messages
             </Badge>
-            {guestSession.isGuestLimitReached && (
+            
+            {guestSession.isGuestLimitReached ? (
               <Button
                 onClick={() => setShowGuestSignupModal(true)}
                 size="sm"
@@ -122,6 +123,26 @@ export function BuffyApp({ isGuestMode = false, guestSession }: BuffyAppProps) {
               >
                 Sign Up to Continue
               </Button>
+            ) : (
+              <div className="flex items-center gap-1">
+                <Button
+                  onClick={() => navigate('/auth')}
+                  variant="outline"
+                  size="sm"
+                  className="gap-1"
+                >
+                  <LogIn className="w-3 h-3" />
+                  Login
+                </Button>
+                <Button
+                  onClick={() => navigate('/auth')}
+                  size="sm"
+                  className="gap-1 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
+                >
+                  <UserPlus className="w-3 h-3" />
+                  Sign Up
+                </Button>
+              </div>
             )}
           </div>
         )}

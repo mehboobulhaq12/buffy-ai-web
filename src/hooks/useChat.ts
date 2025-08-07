@@ -166,19 +166,41 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
 
   // Load existing chat when sessionId changes or load guest messages 
   useEffect(() => {
+    console.log('🔍 useChat loading effect:', { 
+      isGuestMode, 
+      hasGuestSession: !!guestSession, 
+      existingSessionId, 
+      userId: user?.id 
+    });
+
     if (isGuestMode && guestSession) {
       const guestMessages = guestSession.getGuestMessages();
       console.log('🔄 Loading guest messages:', {
         messageCount: guestMessages.length,
-        messages: guestMessages.map((msg: ChatMessage) => ({ from: msg.from, preview: msg.message.slice(0, 30) }))
+        userMessages: guestMessages.filter((msg: ChatMessage) => msg.from === 'user').length,
+        buffyMessages: guestMessages.filter((msg: ChatMessage) => msg.from === 'buffy').length,
+        messages: guestMessages.map((msg: ChatMessage) => ({ 
+          id: msg.id,
+          from: msg.from, 
+          preview: msg.message.slice(0, 30) + '...',
+          timestamp: msg.timestamp.toISOString()
+        }))
       });
       
       // Always reload guest messages to ensure they're displayed
       dispatch({ type: 'CLEAR_CHAT' });
       guestMessages.forEach((message: ChatMessage) => {
+        console.log('➕ Adding guest message to chat state:', {
+          id: message.id,
+          from: message.from,
+          preview: message.message.substring(0, 30) + '...'
+        });
         dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
       });
+      
+      console.log('✅ Guest messages loaded into chat state');
     } else if (!isGuestMode && existingSessionId && user?.id) {
+      console.log('👤 Loading authenticated session:', existingSessionId);
       loadChatSession(existingSessionId, user.id).then(messages => {
         dispatch({ type: 'CLEAR_CHAT' });
         messages.forEach(message => {

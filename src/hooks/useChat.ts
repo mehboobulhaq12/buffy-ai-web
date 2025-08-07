@@ -169,10 +169,11 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
     if (isGuestMode && guestSession && state.messages.length === 0) {
       // Only load guest messages if we don't have any messages yet
       const guestMessages = guestSession.getGuestMessages();
-      console.log('🔄 Loading guest messages:', guestMessages.length, guestMessages);
+      console.log('🔄 Loading guest messages on refresh:', guestMessages.length, guestMessages);
       // Clear current messages first, then add all guest messages
       dispatch({ type: 'CLEAR_CHAT' });
       guestMessages.forEach((message: ChatMessage) => {
+        console.log('📄 Loading message:', message.from, message.message);
         dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
       });
     } else if (!isGuestMode && existingSessionId && user?.id) {

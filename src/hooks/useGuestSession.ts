@@ -85,8 +85,14 @@ export function useGuestSession() {
     const updatedSession: GuestSession = {
       ...guestSession,
       messages: [...filteredMessages, message],
-      messageCount: newMessageCount
+      messageCount: newMessageCount  // This should preserve user message count even for bot messages
     };
+
+    console.log('💾 Updating guest session:', {
+      oldMessageCount: guestSession.messageCount,
+      newMessageCount: updatedSession.messageCount,
+      messageType: isUserMessage ? 'user' : 'bot'
+    });
 
     setGuestSession(updatedSession);
     localStorage.setItem(GUEST_SESSION_KEY, JSON.stringify(updatedSession));

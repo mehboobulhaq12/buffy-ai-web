@@ -220,7 +220,29 @@ export function BuffyApp({ isGuestMode = false, guestSession }: BuffyAppProps) {
         <ChatHeader />
         <ChatWindow messages={messages} onQuestionClick={handleQuestionClick} />
         <ChatInput 
-          onSendMessage={sendMessage}
+          onSendMessage={(message) => {
+            console.log('🔍 BuffyApp onSendMessage - Guest limit check:', {
+              isGuestMode,
+              canSendMessage: guestSession?.canSendMessage(),
+              isGuestLimitReached: guestSession?.isGuestLimitReached
+            });
+            
+            // Check guest limit BEFORE attempting to send
+            if (isGuestMode && guestSession && !guestSession.canSendMessage()) {
+              console.log('❌ Guest limit reached - showing popup');
+              setShowGuestSignupModal(true);
+              return false;
+            }
+            
+            const success = sendMessage(message);
+            if (!success && isGuestMode) {
+              console.log('❌ Send failed - showing popup');
+              setShowGuestSignupModal(true);
+              return false;
+            }
+            
+            return success;
+          }}
           onStopGeneration={stopGeneration}
           isLoading={isLoading}
           error={error}

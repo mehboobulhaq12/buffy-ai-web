@@ -27,8 +27,24 @@ export function useGuestSession() {
         
         // Check if session has expired
         if (new Date(session.expiresAt) > new Date()) {
-          setGuestSession(session);
-          setIsGuestLimitReached(session.messageCount >= MAX_GUEST_MESSAGES);
+          // Recalculate messageCount based on actual user messages
+          const userMessageCount = session.messages.filter(msg => msg.from === 'user').length;
+          const correctedSession = {
+            ...session,
+            messageCount: userMessageCount
+          };
+          
+          console.log('🔧 Loading guest session - correcting messageCount:', {
+            storedMessageCount: session.messageCount,
+            actualUserMessages: userMessageCount,
+            totalMessages: session.messages.length
+          });
+          
+          setGuestSession(correctedSession);
+          setIsGuestLimitReached(userMessageCount >= MAX_GUEST_MESSAGES);
+          
+          // Update localStorage with corrected count
+          localStorage.setItem(GUEST_SESSION_KEY, JSON.stringify(correctedSession));
         } else {
           // Session expired, clean it up
           localStorage.removeItem(GUEST_SESSION_KEY);

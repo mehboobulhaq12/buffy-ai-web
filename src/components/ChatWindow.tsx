@@ -74,11 +74,19 @@ export function ChatWindow({ messages, onQuestionClick }: ChatWindowProps) {
           </div>
         ) : (
           <div className="space-y-2">
-            {messages.map((message, index) => (
-              <div key={message.id}>
-                <MessageBubble message={message} />
-              </div>
-            ))}
+            {messages.map((message, index) => {
+              console.log(`Rendering message ${index}:`, { 
+                id: message.id, 
+                from: message.from, 
+                isTyping: message.isTyping,
+                messageLength: message.message.length 
+              });
+              return (
+                <div key={message.id}>
+                  <MessageBubble message={message} />
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

@@ -18,6 +18,12 @@ const initialState: ChatState = {
 function chatReducer(state: ChatState, action: ChatAction): ChatState {
   switch (action.type) {
     case 'ADD_MESSAGE':
+      console.log('📝 ADD_MESSAGE:', { 
+        from: action.payload.from, 
+        id: action.payload.id,
+        isTyping: action.payload.isTyping,
+        currentMessages: state.messages.length 
+      });
       return {
         ...state,
         messages: [...state.messages, action.payload],
@@ -35,6 +41,7 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
     case 'CLEAR_CHAT':
       return { ...initialState };
     case 'START_TYPING':
+      console.log('🔄 START_TYPING: Adding typing indicator');
       return {
         ...state,
         messages: [...state.messages, {
@@ -46,9 +53,12 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         }]
       };
     case 'STOP_TYPING':
+      console.log('🛑 STOP_TYPING: Removing typing indicator, current messages:', state.messages.length);
+      const filteredMessages = state.messages.filter(msg => msg.id !== 'typing');
+      console.log('🛑 STOP_TYPING: After filtering:', filteredMessages.length);
       return {
         ...state,
-        messages: state.messages.filter(msg => msg.id !== 'typing')
+        messages: filteredMessages
       };
     default:
       return state;

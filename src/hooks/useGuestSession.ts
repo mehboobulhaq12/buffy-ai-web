@@ -1,0 +1,118 @@
+import { useState, useEffect, useCallback } from 'react';
+import { ChatMessage } from '@/types/chat';
+
+interface GuestSession {
+  id: string;
+  messages: ChatMessage[];
+  messageCount: number;
+  createdAt: string;
+  expiresAt: string;
+}
+
+const GUEST_SESSION_KEY = 'buffy-guest-session';
+const MAX_GUEST_MESSAGES = 3;
+const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+
+export function useGuestSession() {
+  const [guestSession, setGuestSession] = useState<GuestSession | null>(null);
+  const [isGuestLimitReached, setIsGuestLimitReached] = useState(false);
+
+  // Initialize or load existing guest session
+  useEffect(() => {
+    const storedSession = localStorage.getItem(GUEST_SESSION_KEY);
+    
+    if (storedSession) {
+      try {
+        const session: GuestSession = JSON.parse(storedSession);
+        
+        // Check if session has expired
+        if (new Date(session.expiresAt) > new Date()) {
+          setGuestSession(session);
+          setIsGuestLimitReached(session.messageCount >= MAX_GUEST_MESSAGES);
+        } else {
+          // Session expired, clean it up
+          localStorage.removeItem(GUEST_SESSION_KEY);
+          createNewGuestSession();
+        }
+      } catch (error) {
+        console.error('Error parsing guest session:', error);
+        localStorage.removeItem(GUEST_SESSION_KEY);
+        createNewGuestSession();
+      }
+    } else {
+      createNewGuestSession();
+    }
+  }, []);
+
+  const createNewGuestSession = useCallback(() => {
+    const now = new Date();
+    const newSession: GuestSession = {
+      id: crypto.randomUUID(),
+      messages: [],
+      messageCount: 0,
+      createdAt: now.toISOString(),
+      expiresAt: new Date(now.getTime() + SESSION_DURATION).toISOString()
+    };
+    
+    setGuestSession(newSession);
+    setIsGuestLimitReached(false);
+    localStorage.setItem(GUEST_SESSION_KEY, JSON.stringify(newSession));
+  }, []);
+
+  const addGuestMessage = useCallback((message: ChatMessage) => {
+    if (!guestSession) return false;
+    
+    const isUserMessage = message.from === 'user';
+    const newMessageCount = isUserMessage ? guestSession.messageCount + 1 : guestSession.messageCount;
+    
+    // Check if adding this user message would exceed the limit
+    if (isUserMessage && newMessageCount > MAX_GUEST_MESSAGES) {
+      return false;
+    }
+
+    const updatedSession: GuestSession = {
+      ...guestSession,
+      messages: [...guestSession.messages, message],
+      messageCount: newMessageCount
+    };
+
+    setGuestSession(updatedSession);
+    localStorage.setItem(GUEST_SESSION_KEY, JSON.stringify(updatedSession));
+    
+    if (newMessageCount >= MAX_GUEST_MESSAGES) {
+      setIsGuestLimitReached(true);
+    }
+    
+    return true;
+  }, [guestSession]);
+
+  const getGuestMessages = useCallback(() => {
+    return guestSession?.messages || [];
+  }, [guestSession]);
+
+  const getRemainingMessages = useCallback(() => {
+    if (!guestSession) return MAX_GUEST_MESSAGES;
+    return Math.max(0, MAX_GUEST_MESSAGES - guestSession.messageCount);
+  }, [guestSession]);
+
+  const clearGuestSession = useCallback(() => {
+    localStorage.removeItem(GUEST_SESSION_KEY);
+    setGuestSession(null);
+    setIsGuestLimitReached(false);
+  }, []);
+
+  const canSendMessage = useCallback(() => {
+    return guestSession && guestSession.messageCount < MAX_GUEST_MESSAGES;
+  }, [guestSession]);
+
+  return {
+    guestSession,
+    isGuestLimitReached,
+    addGuestMessage,
+    getGuestMessages,
+    getRemainingMessages,
+    clearGuestSession,
+    canSendMessage,
+    maxMessages: MAX_GUEST_MESSAGES
+  };
+}

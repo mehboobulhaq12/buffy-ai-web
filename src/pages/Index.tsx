@@ -1,18 +1,29 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BuffyApp } from '@/components/BuffyApp';
 import { useAuth } from '@/hooks/useAuth';
+import { useGuestSession } from '@/hooks/useGuestSession';
 import { Loader2 } from 'lucide-react';
 
 const Index = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const [isGuestMode, setIsGuestMode] = useState(false);
+  
+  // Initialize guest session for non-authenticated users
+  const guestSession = useGuestSession();
 
   useEffect(() => {
-    if (!loading && !user) {
-      navigate('/auth');
+    if (!loading) {
+      if (user) {
+        // User is authenticated, disable guest mode
+        setIsGuestMode(false);
+      } else {
+        // User is not authenticated, enable guest mode
+        setIsGuestMode(true);
+      }
     }
-  }, [user, loading, navigate]);
+  }, [user, loading]);
 
   if (loading) {
     return (
@@ -22,11 +33,8 @@ const Index = () => {
     );
   }
 
-  if (!user) {
-    return null; // Will redirect to auth
-  }
-
-  return <BuffyApp />;
+  // Allow both authenticated users and guests to access BuffyApp
+  return <BuffyApp isGuestMode={isGuestMode} guestSession={guestSession} />;
 };
 
 export default Index;

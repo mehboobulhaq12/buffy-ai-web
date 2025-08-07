@@ -190,6 +190,7 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
 
     // Check guest mode limitations first - return false to trigger signup modal
     if (isGuestMode && guestSession) {
+      console.log('🔍 Guest session check - canSendMessage:', guestSession.canSendMessage(), 'messageCount:', guestSession.guestSession?.messageCount);
       if (!guestSession.canSendMessage()) {
         console.log('❌ Guest cannot send message - limit reached');
         return false;

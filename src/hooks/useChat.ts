@@ -334,12 +334,14 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
         
         // Stop typing and add BUFFY response
         dispatch({ type: 'STOP_TYPING' });
+        
         const buffyMessage: ChatMessage = {
           id: (Date.now() + 1).toString(),
           from: 'buffy',
           message: displayMessage,
           timestamp: new Date()
         };
+        
         dispatch({ type: 'ADD_MESSAGE', payload: buffyMessage });
 
         // Handle guest mode storage for BUFFY message

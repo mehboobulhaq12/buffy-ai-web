@@ -70,9 +70,12 @@ export function useGuestSession() {
       return false;
     }
 
+    // Remove any existing typing messages first
+    const filteredMessages = guestSession.messages.filter(msg => msg.id !== 'typing');
+    
     const updatedSession: GuestSession = {
       ...guestSession,
-      messages: [...guestSession.messages, message],
+      messages: [...filteredMessages, message],
       messageCount: newMessageCount
     };
 

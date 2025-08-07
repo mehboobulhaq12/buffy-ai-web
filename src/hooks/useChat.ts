@@ -167,25 +167,19 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
   // Load existing chat when sessionId changes or load guest messages 
   useEffect(() => {
     if (isGuestMode && guestSession) {
-      // Always load guest messages when in guest mode
       const guestMessages = guestSession.getGuestMessages();
-      console.log('🔄 Loading guest messages (useEffect):', {
+      console.log('🔄 Loading guest messages:', {
         messageCount: guestMessages.length,
-        currentStateMessages: state.messages.length,
         messages: guestMessages.map((msg: ChatMessage) => ({ from: msg.from, preview: msg.message.slice(0, 30) }))
       });
       
-      // Only update if the messages are different
-      if (JSON.stringify(guestMessages) !== JSON.stringify(state.messages)) {
-        dispatch({ type: 'CLEAR_CHAT' });
-        guestMessages.forEach((message: ChatMessage) => {
-          console.log('📄 Loading message:', message.from, message.message.slice(0, 50));
-          dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
-        });
-      }
+      // Always reload guest messages to ensure they're displayed
+      dispatch({ type: 'CLEAR_CHAT' });
+      guestMessages.forEach((message: ChatMessage) => {
+        dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
+      });
     } else if (!isGuestMode && existingSessionId && user?.id) {
       loadChatSession(existingSessionId, user.id).then(messages => {
-        // Clear current messages and load the existing ones
         dispatch({ type: 'CLEAR_CHAT' });
         messages.forEach(message => {
           dispatch({ type: 'ADD_MESSAGE', payload: message });
@@ -193,7 +187,7 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
         setCurrentChatSessionId(existingSessionId);
       });
     }
-  }, [existingSessionId, user?.id, isGuestMode, guestSession]); // Watch entire guestSession for updates
+  }, [existingSessionId, user?.id, isGuestMode, guestSession?.guestSession]); // Watch the actual guest session object
 
   const sendMessage = useCallback(async (message: string) => {
     if (!message.trim()) return false;
@@ -201,14 +195,9 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
     // Check guest mode limitations BEFORE creating/adding the message
     if (isGuestMode && guestSession) {
       const canSend = guestSession.canSendMessage();
-      const userMsgCount = guestSession.getGuestMessages().filter((msg: ChatMessage) => msg.from === 'user').length;
-      console.log('🔍 useChat sendMessage - Guest session check:', {
-        canSendMessage: canSend,
-        actualUserMessages: userMsgCount,
-        maxMessages: 3
-      });
+      console.log('🔍 Guest limit check before sending:', { canSend });
       if (!canSend) {
-        console.log('❌ Guest cannot send message - limit reached in useChat');
+        console.log('❌ Guest limit reached');
         return false;
       }
     }
@@ -221,22 +210,12 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
       timestamp: new Date()
     };
 
-    // Handle guest mode storage FIRST to check limit
+    // Handle guest mode storage
     if (isGuestMode && guestSession) {
-      console.log('🎯 useChat: About to add user message to guest session:', {
-        userMessage: { from: userMessage.from, preview: userMessage.message.slice(0, 30) },
-        currentGuestMessages: guestSession.getGuestMessages().length,
-        currentUserMessages: guestSession.getGuestMessages().filter((msg: any) => msg.from === 'user').length
-      });
       const added = guestSession.addGuestMessage(userMessage);
-      console.log('🎯 useChat: Guest message add result:', {
-        added,
-        newGuestMessages: guestSession.getGuestMessages().length,
-        newUserMessages: guestSession.getGuestMessages().filter((msg: any) => msg.from === 'user').length
-      });
       if (!added) {
-        console.log('❌ Guest message limit reached during add');
-        return false; // Guest limit reached
+        console.log('❌ Guest message limit reached');
+        return false;
       }
     }
 
@@ -375,21 +354,7 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
 
         // Handle guest mode storage for BUFFY message
         if (isGuestMode && guestSession) {
-          console.log('🤖 useChat: Adding Buffy message to guest storage:', {
-            buffyMessage: { from: buffyMessage.from, preview: buffyMessage.message.slice(0, 30) },
-            beforeAdd: {
-              total: guestSession.getGuestMessages().length,
-              userCount: guestSession.getGuestMessages().filter((msg: any) => msg.from === 'user').length
-            }
-          });
-          const added = guestSession.addGuestMessage(buffyMessage);
-          console.log('🤖 useChat: Buffy message add result:', {
-            added,
-            afterAdd: {
-              total: guestSession.getGuestMessages().length,
-              userCount: guestSession.getGuestMessages().filter((msg: any) => msg.from === 'user').length
-            }
-          });
+          guestSession.addGuestMessage(buffyMessage);
         }
 
         // Save BUFFY message to database (skip for guest mode)

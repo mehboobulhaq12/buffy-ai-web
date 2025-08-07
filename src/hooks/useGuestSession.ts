@@ -76,14 +76,8 @@ export function useGuestSession() {
   }, []);
 
   const addGuestMessage = useCallback((message: ChatMessage) => {
-    console.log('🔧 addGuestMessage called:', {
-      hasGuestSession: !!guestSession,
-      messageFrom: message.from,
-      messagePreview: message.message.slice(0, 30)
-    });
-    
     if (!guestSession) {
-      console.log('❌ No guest session available in addGuestMessage');
+      console.log('❌ No guest session available');
       return false;
     }
     
@@ -93,44 +87,51 @@ export function useGuestSession() {
     const currentUserMessageCount = guestSession.messages.filter(msg => msg.from === 'user').length;
     const newUserMessageCount = isUserMessage ? currentUserMessageCount + 1 : currentUserMessageCount;
     
-    console.log('🔍 addGuestMessage detailed check:', {
+    console.log('🔍 addGuestMessage check:', {
       isUserMessage,
-      storedMessageCount: guestSession.messageCount,
       currentUserMessageCount,
       newUserMessageCount,
       maxMessages: MAX_GUEST_MESSAGES,
-      wouldExceedLimit: isUserMessage && newUserMessageCount > MAX_GUEST_MESSAGES,
-      currentMessages: guestSession.messages.map(msg => ({ from: msg.from, preview: msg.message.slice(0, 20) }))
+      wouldExceedLimit: isUserMessage && newUserMessageCount > MAX_GUEST_MESSAGES
     });
     
     // Check if adding this user message would exceed the limit
     if (isUserMessage && newUserMessageCount > MAX_GUEST_MESSAGES) {
       console.log('❌ Message would exceed limit, rejecting');
+      setIsGuestLimitReached(true);
       return false;
     }
 
     // Remove any existing typing messages first
     const filteredMessages = guestSession.messages.filter(msg => msg.id !== 'typing');
     
+    // Create a properly serializable message object
+    const serializableMessage: ChatMessage = {
+      id: message.id,
+      from: message.from,
+      message: message.message,
+      timestamp: message.timestamp,
+      isTyping: message.isTyping,
+      isLoaded: message.isLoaded
+    };
+    
     const updatedSession: GuestSession = {
       ...guestSession,
-      messages: [...filteredMessages, message],
-      messageCount: newUserMessageCount  // Always use actual user message count
+      messages: [...filteredMessages, serializableMessage],
+      messageCount: newUserMessageCount
     };
 
     console.log('💾 Updating guest session:', {
-      oldStoredCount: guestSession.messageCount,
-      newMessageCount: updatedSession.messageCount,
       messageType: isUserMessage ? 'user' : 'bot',
       totalMessages: updatedSession.messages.length,
-      messageAdded: { from: message.from, id: message.id }
+      userMessages: newUserMessageCount
     });
 
     setGuestSession(updatedSession);
     localStorage.setItem(GUEST_SESSION_KEY, JSON.stringify(updatedSession));
     
     if (newUserMessageCount >= MAX_GUEST_MESSAGES) {
-      console.log('🚫 Setting guest limit reached to true');
+      console.log('🚫 Setting guest limit reached');
       setIsGuestLimitReached(true);
     }
     

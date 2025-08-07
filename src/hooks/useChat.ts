@@ -18,12 +18,6 @@ const initialState: ChatState = {
 function chatReducer(state: ChatState, action: ChatAction): ChatState {
   switch (action.type) {
     case 'ADD_MESSAGE':
-      console.log('📝 ADD_MESSAGE:', { 
-        from: action.payload.from, 
-        id: action.payload.id,
-        isTyping: action.payload.isTyping,
-        currentMessages: state.messages.length 
-      });
       return {
         ...state,
         messages: [...state.messages, action.payload],
@@ -41,7 +35,6 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
     case 'CLEAR_CHAT':
       return { ...initialState };
     case 'START_TYPING':
-      console.log('🔄 START_TYPING: Adding typing indicator');
       return {
         ...state,
         messages: [...state.messages, {
@@ -53,12 +46,9 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         }]
       };
     case 'STOP_TYPING':
-      console.log('🛑 STOP_TYPING: Removing typing indicator, current messages:', state.messages.length);
-      const filteredMessages = state.messages.filter(msg => msg.id !== 'typing');
-      console.log('🛑 STOP_TYPING: After filtering:', filteredMessages.length);
       return {
         ...state,
-        messages: filteredMessages
+        messages: state.messages.filter(msg => msg.id !== 'typing')
       };
     default:
       return state;
@@ -174,16 +164,16 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
   const [abortController, setAbortController] = useState<AbortController | null>(null);
   const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
 
-  // Load existing chat when sessionId changes or load guest messages
+  // Load existing chat when sessionId changes or load guest messages (only once)
   useEffect(() => {
-    if (isGuestMode && guestSession) {
-      // Load guest messages from localStorage
+    if (isGuestMode && guestSession && state.messages.length === 0) {
+      // Only load guest messages if we don't have any messages yet
       const guestMessages = guestSession.getGuestMessages();
-      dispatch({ type: 'CLEAR_CHAT' });
+      console.log('🔄 Loading guest messages:', guestMessages.length);
       guestMessages.forEach((message: ChatMessage) => {
         dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
       });
-    } else if (existingSessionId && user?.id) {
+    } else if (!isGuestMode && existingSessionId && user?.id) {
       loadChatSession(existingSessionId, user.id).then(messages => {
         // Clear current messages and load the existing ones
         dispatch({ type: 'CLEAR_CHAT' });
@@ -193,7 +183,7 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
         setCurrentChatSessionId(existingSessionId);
       });
     }
-  }, [existingSessionId, user?.id, isGuestMode, guestSession]);
+  }, [existingSessionId, user?.id, isGuestMode]); // Removed guestSession from dependencies
 
   const sendMessage = useCallback(async (message: string) => {
     if (!message.trim()) return false;
@@ -222,6 +212,7 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
     if (isGuestMode && guestSession) {
       const added = guestSession.addGuestMessage(userMessage);
       if (!added) {
+        console.log('❌ Guest message limit reached');
         return false; // Guest limit reached
       }
     }
@@ -356,6 +347,7 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
 
         // Handle guest mode storage for BUFFY message
         if (isGuestMode && guestSession) {
+          console.log('💾 Adding Buffy message to guest storage');
           guestSession.addGuestMessage(buffyMessage);
         }
 

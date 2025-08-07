@@ -190,7 +190,7 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
   const sendMessage = useCallback(async (message: string) => {
     if (!message.trim()) return false;
 
-    // Check guest mode limitations first - return false to trigger signup modal
+    // Check guest mode limitations BEFORE creating/adding the message
     if (isGuestMode && guestSession) {
       console.log('🔍 Guest session check - canSendMessage:', guestSession.canSendMessage(), 'messageCount:', guestSession.guestSession?.messageCount);
       if (!guestSession.canSendMessage()) {
@@ -199,29 +199,29 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
       }
     }
 
-    // Create new abort controller for this request
-    const controller = new AbortController();
-    setAbortController(controller);
-
-    // Add user message
+    // Create user message
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       from: 'user',
       message,
       timestamp: new Date()
     };
-    dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
 
-    // Handle guest mode storage
+    // Handle guest mode storage FIRST to check limit
     if (isGuestMode && guestSession) {
       const added = guestSession.addGuestMessage(userMessage);
       if (!added) {
-        console.log('❌ Guest message limit reached');
+        console.log('❌ Guest message limit reached during add');
         return false; // Guest limit reached
       }
     }
 
-    // Always ensure we have a session ID before saving messages
+    // Only add to display AFTER confirming it's allowed
+    dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
+
+    // Create new abort controller for this request
+    const controller = new AbortController();
+    setAbortController(controller);
     let sessionIdToUse = currentChatSessionId;
     
     if (!sessionIdToUse && user?.id) {

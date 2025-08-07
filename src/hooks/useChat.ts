@@ -192,9 +192,13 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
 
     // Check guest mode limitations BEFORE creating/adding the message
     if (isGuestMode && guestSession) {
-      console.log('🔍 Guest session check - canSendMessage:', guestSession.canSendMessage(), 'messageCount:', guestSession.guestSession?.messageCount);
+      console.log('🔍 useChat sendMessage - Guest session check:', {
+        canSendMessage: guestSession.canSendMessage(),
+        messageCount: guestSession.guestSession?.messageCount,
+        maxMessages: 3
+      });
       if (!guestSession.canSendMessage()) {
-        console.log('❌ Guest cannot send message - limit reached');
+        console.log('❌ Guest cannot send message - limit reached in useChat');
         return false;
       }
     }

@@ -65,8 +65,17 @@ export function useGuestSession() {
     const isUserMessage = message.from === 'user';
     const newMessageCount = isUserMessage ? guestSession.messageCount + 1 : guestSession.messageCount;
     
+    console.log('🔍 addGuestMessage:', {
+      isUserMessage,
+      currentMessageCount: guestSession.messageCount,
+      newMessageCount,
+      maxMessages: MAX_GUEST_MESSAGES,
+      wouldExceedLimit: isUserMessage && newMessageCount > MAX_GUEST_MESSAGES
+    });
+    
     // Check if adding this user message would exceed the limit
     if (isUserMessage && newMessageCount > MAX_GUEST_MESSAGES) {
+      console.log('❌ Message would exceed limit, rejecting');
       return false;
     }
 
@@ -105,7 +114,14 @@ export function useGuestSession() {
   }, []);
 
   const canSendMessage = useCallback(() => {
-    return guestSession && guestSession.messageCount < MAX_GUEST_MESSAGES;
+    const canSend = guestSession && guestSession.messageCount < MAX_GUEST_MESSAGES;
+    console.log('🔍 canSendMessage check:', {
+      guestSession: !!guestSession,
+      messageCount: guestSession?.messageCount,
+      maxMessages: MAX_GUEST_MESSAGES,
+      canSend
+    });
+    return canSend;
   }, [guestSession]);
 
   return {

@@ -226,7 +226,15 @@ export function BuffyApp({ isGuestMode = false, guestSession }: BuffyAppProps) {
           error={error}
           retryCountdown={retryCountdown}
           isGuestMode={isGuestMode}
-          guestCanSend={guestSession?.canSendMessage()}
+          guestCanSend={(() => {
+            const canSend = guestSession?.canSendMessage();
+            console.log('🔍 BuffyApp guestCanSend calculation:', {
+              guestSession: !!guestSession,
+              canSendMessage: guestSession?.canSendMessage(),
+              result: canSend
+            });
+            return canSend;
+          })()}
           onGuestLimitReached={() => setShowGuestSignupModal(true)}
         />
       </div>

@@ -164,18 +164,25 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
   const [abortController, setAbortController] = useState<AbortController | null>(null);
   const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
 
-  // Load existing chat when sessionId changes or load guest messages (only once)
+  // Load existing chat when sessionId changes or load guest messages 
   useEffect(() => {
-    if (isGuestMode && guestSession && state.messages.length === 0) {
-      // Only load guest messages if we don't have any messages yet
+    if (isGuestMode && guestSession) {
+      // Always load guest messages when in guest mode
       const guestMessages = guestSession.getGuestMessages();
-      console.log('🔄 Loading guest messages on refresh:', guestMessages.length, guestMessages);
-      // Clear current messages first, then add all guest messages
-      dispatch({ type: 'CLEAR_CHAT' });
-      guestMessages.forEach((message: ChatMessage) => {
-        console.log('📄 Loading message:', message.from, message.message);
-        dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
+      console.log('🔄 Loading guest messages (useEffect):', {
+        messageCount: guestMessages.length,
+        currentStateMessages: state.messages.length,
+        messages: guestMessages.map((msg: ChatMessage) => ({ from: msg.from, preview: msg.message.slice(0, 30) }))
       });
+      
+      // Only update if the messages are different
+      if (JSON.stringify(guestMessages) !== JSON.stringify(state.messages)) {
+        dispatch({ type: 'CLEAR_CHAT' });
+        guestMessages.forEach((message: ChatMessage) => {
+          console.log('📄 Loading message:', message.from, message.message.slice(0, 50));
+          dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
+        });
+      }
     } else if (!isGuestMode && existingSessionId && user?.id) {
       loadChatSession(existingSessionId, user.id).then(messages => {
         // Clear current messages and load the existing ones
@@ -186,19 +193,21 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
         setCurrentChatSessionId(existingSessionId);
       });
     }
-  }, [existingSessionId, user?.id, isGuestMode]); // Removed guestSession from dependencies
+  }, [existingSessionId, user?.id, isGuestMode, guestSession]); // Watch entire guestSession for updates
 
   const sendMessage = useCallback(async (message: string) => {
     if (!message.trim()) return false;
 
     // Check guest mode limitations BEFORE creating/adding the message
     if (isGuestMode && guestSession) {
+      const canSend = guestSession.canSendMessage();
+      const userMsgCount = guestSession.getGuestMessages().filter((msg: ChatMessage) => msg.from === 'user').length;
       console.log('🔍 useChat sendMessage - Guest session check:', {
-        canSendMessage: guestSession.canSendMessage(),
-        messageCount: guestSession.guestSession?.messageCount,
+        canSendMessage: canSend,
+        actualUserMessages: userMsgCount,
         maxMessages: 3
       });
-      if (!guestSession.canSendMessage()) {
+      if (!canSend) {
         console.log('❌ Guest cannot send message - limit reached in useChat');
         return false;
       }

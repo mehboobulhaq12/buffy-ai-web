@@ -76,21 +76,28 @@ export function useGuestSession() {
   }, []);
 
   const addGuestMessage = useCallback((message: ChatMessage) => {
-    if (!guestSession) return false;
+    if (!guestSession) {
+      console.log('❌ No guest session available');
+      return false;
+    }
     
     const isUserMessage = message.from === 'user';
-    const newMessageCount = isUserMessage ? guestSession.messageCount + 1 : guestSession.messageCount;
+    
+    // Calculate current user message count from actual messages
+    const currentUserMessageCount = guestSession.messages.filter(msg => msg.from === 'user').length;
+    const newUserMessageCount = isUserMessage ? currentUserMessageCount + 1 : currentUserMessageCount;
     
     console.log('🔍 addGuestMessage:', {
       isUserMessage,
-      currentMessageCount: guestSession.messageCount,
-      newMessageCount,
+      storedMessageCount: guestSession.messageCount,
+      currentUserMessageCount,
+      newUserMessageCount,
       maxMessages: MAX_GUEST_MESSAGES,
-      wouldExceedLimit: isUserMessage && newMessageCount > MAX_GUEST_MESSAGES
+      wouldExceedLimit: isUserMessage && newUserMessageCount > MAX_GUEST_MESSAGES
     });
     
     // Check if adding this user message would exceed the limit
-    if (isUserMessage && newMessageCount > MAX_GUEST_MESSAGES) {
+    if (isUserMessage && newUserMessageCount > MAX_GUEST_MESSAGES) {
       console.log('❌ Message would exceed limit, rejecting');
       return false;
     }
@@ -101,19 +108,20 @@ export function useGuestSession() {
     const updatedSession: GuestSession = {
       ...guestSession,
       messages: [...filteredMessages, message],
-      messageCount: newMessageCount  // This should preserve user message count even for bot messages
+      messageCount: newUserMessageCount  // Always use actual user message count
     };
 
     console.log('💾 Updating guest session:', {
-      oldMessageCount: guestSession.messageCount,
+      oldStoredCount: guestSession.messageCount,
       newMessageCount: updatedSession.messageCount,
-      messageType: isUserMessage ? 'user' : 'bot'
+      messageType: isUserMessage ? 'user' : 'bot',
+      totalMessages: updatedSession.messages.length
     });
 
     setGuestSession(updatedSession);
     localStorage.setItem(GUEST_SESSION_KEY, JSON.stringify(updatedSession));
     
-    if (newMessageCount >= MAX_GUEST_MESSAGES) {
+    if (newUserMessageCount >= MAX_GUEST_MESSAGES) {
       setIsGuestLimitReached(true);
     }
     
@@ -126,7 +134,8 @@ export function useGuestSession() {
 
   const getRemainingMessages = useCallback(() => {
     if (!guestSession) return MAX_GUEST_MESSAGES;
-    return Math.max(0, MAX_GUEST_MESSAGES - guestSession.messageCount);
+    const actualUserMessageCount = guestSession.messages.filter(msg => msg.from === 'user').length;
+    return Math.max(0, MAX_GUEST_MESSAGES - actualUserMessageCount);
   }, [guestSession]);
 
   const clearGuestSession = useCallback(() => {
@@ -136,10 +145,19 @@ export function useGuestSession() {
   }, []);
 
   const canSendMessage = useCallback(() => {
-    const canSend = guestSession && guestSession.messageCount < MAX_GUEST_MESSAGES;
+    if (!guestSession) {
+      console.log('🔍 canSendMessage: No guest session');
+      return false;
+    }
+    
+    // Calculate actual user message count from messages array
+    const actualUserMessageCount = guestSession.messages.filter(msg => msg.from === 'user').length;
+    const canSend = actualUserMessageCount < MAX_GUEST_MESSAGES;
+    
     console.log('🔍 canSendMessage check:', {
-      guestSession: !!guestSession,
-      messageCount: guestSession?.messageCount,
+      guestSession: true,
+      storedMessageCount: guestSession.messageCount,
+      actualUserMessageCount,
       maxMessages: MAX_GUEST_MESSAGES,
       canSend
     });

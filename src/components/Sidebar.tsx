@@ -155,7 +155,7 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
           </Button>
           {!isCollapsed && (
             <div className="text-xs text-sidebar-foreground/60 font-mono whitespace-nowrap">
-              beta v.1.4.1
+              V2.0
             </div>
           )}
         </div>

@@ -16,25 +16,21 @@ export function ChatWindow({ messages, onQuestionClick }: ChatWindowProps) {
       if (scrollAreaRef.current) {
         const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
         if (viewport) {
-          viewport.scrollTo({
-            top: viewport.scrollHeight,
-            behavior: 'smooth'
-          });
+          viewport.scrollTop = viewport.scrollHeight;
         }
       }
     };
 
-    // Immediate scroll on message change
+    // Scroll on every message change (user or bot)
     scrollToBottom();
     
-    // Additional scroll attempts for dynamic content (typewriter effect, images, etc.)
+    // Multiple scroll attempts for dynamic content and typewriter effect
     const timers = [
-      setTimeout(scrollToBottom, 50),
-      setTimeout(scrollToBottom, 200),
-      setTimeout(scrollToBottom, 500),
+      setTimeout(scrollToBottom, 100),
+      setTimeout(scrollToBottom, 300),
+      setTimeout(scrollToBottom, 600),
       setTimeout(scrollToBottom, 1000),
-      setTimeout(scrollToBottom, 2000),
-      setTimeout(scrollToBottom, 3000) // Extra time for long typewriter content
+      setTimeout(scrollToBottom, 2000)
     ];
 
     return () => {

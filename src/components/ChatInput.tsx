@@ -5,26 +5,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface ChatInputProps {
-  onSendMessage: (message: string) => boolean | Promise<boolean>;
+  onSendMessage: (message: string) => void;
   onStopGeneration: () => void;
   isLoading: boolean;
   error: string | null;
   retryCountdown: number;
-  isGuestMode?: boolean;
-  guestCanSend?: boolean;
-  onGuestLimitReached?: () => void;
 }
 
-export function ChatInput({ 
-  onSendMessage, 
-  onStopGeneration, 
-  isLoading, 
-  error, 
-  retryCountdown, 
-  isGuestMode = false,
-  guestCanSend = true,
-  onGuestLimitReached 
-}: ChatInputProps) {
+export function ChatInput({ onSendMessage, onStopGeneration, isLoading, error, retryCountdown }: ChatInputProps) {
   const [message, setMessage] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -38,17 +26,8 @@ export function ChatInput({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (message.trim() && !isLoading) {
-      if (isGuestMode && !guestCanSend) {
-        onGuestLimitReached?.();
-        return;
-      }
-      const success = onSendMessage(message.trim());
-      if (success !== false) {
-        setMessage('');
-      } else if (isGuestMode) {
-        // If sendMessage returns false in guest mode, it means limit reached
-        onGuestLimitReached?.();
-      }
+      onSendMessage(message.trim());
+      setMessage('');
     }
   };
 
@@ -58,8 +37,6 @@ export function ChatInput({
       handleSubmit(e);
     }
   };
-
-  const isDisabled = isLoading || (isGuestMode && !guestCanSend);
 
   return (
     <div className="sticky bottom-0 bg-background/95 backdrop-blur-sm border-t border-border p-3 lg:p-4">
@@ -78,36 +55,27 @@ export function ChatInput({
       )}
       
       <form onSubmit={handleSubmit} className="max-w-4xl mx-auto">
-        <div className={`input-bar flex items-end gap-2 lg:gap-3 ${isGuestMode && !guestCanSend ? 'relative' : ''}`}>
-          {isGuestMode && !guestCanSend && (
-            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 rounded-lg flex items-center justify-center">
-              <div className="text-center text-muted-foreground">
-                <p className="text-sm">Free message limit reached</p>
-                <p className="text-xs">Sign up to continue chatting</p>
-              </div>
-            </div>
-          )}
-          
+        <div className="input-bar flex items-end gap-2 lg:gap-3">
           <div className="flex-1">
             <Textarea
               ref={textareaRef}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={isGuestMode ? "Try Buffy for free - describe your startup idea..." : "Describe your startup idea..."}
-              disabled={isDisabled}
+              placeholder="Describe your startup idea..."
+              disabled={isLoading}
               className="border-0 bg-transparent resize-none min-h-[50px] lg:min-h-[60px] max-h-32 focus-visible:ring-0 placeholder:text-muted-foreground text-sm lg:text-base"
               rows={1}
             />
           </div>
           
           <div className="flex items-center gap-1 lg:gap-2">
+            
             {isLoading ? (
               <Button
                 type="button"
                 size="icon"
                 onClick={onStopGeneration}
-                disabled={isGuestMode && !guestCanSend}
                 className="bg-destructive hover:bg-destructive/90 text-destructive-foreground transition-all duration-200 hover:shadow-lg hover:shadow-destructive/25 w-8 h-8 lg:w-10 lg:h-10"
               >
                 <Square className="w-4 h-4 lg:w-5 lg:h-5" />
@@ -116,7 +84,7 @@ export function ChatInput({
               <Button
                 type="submit"
                 size="icon"
-                disabled={!message.trim() || (isGuestMode && !guestCanSend)}
+                disabled={!message.trim()}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground transition-all duration-200 hover:shadow-lg hover:shadow-primary/25 w-8 h-8 lg:w-10 lg:h-10"
               >
                 <Send className="w-4 h-4 lg:w-5 lg:h-5" />

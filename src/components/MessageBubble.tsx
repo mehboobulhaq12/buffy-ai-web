@@ -45,7 +45,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
         <div className="chat-bubble-user">
           <div className="whitespace-pre-wrap text-sm lg:text-base">{message.message}</div>
           <div className="text-xs text-muted-foreground mt-2 opacity-70">
-            {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}
+            {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}
           </div>
         </div>
       </div>
@@ -81,7 +81,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
             )}
           </div>
         <div className="text-xs text-muted-foreground mt-2 opacity-70">
-          {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}
+          {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}
         </div>
       </div>
     </div>

@@ -104,7 +104,7 @@ export function FeedbackForm({ onClose }: { onClose?: () => void }) {
           </Label>
           <Textarea
             id="feedback-message"
-            placeholder="Share your thoughts… we're listening!"
+            placeholder="Your thoughts help us make this better for you. It only takes a few seconds and means a lot!"
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
             className="min-h-[100px] text-sm resize-none"

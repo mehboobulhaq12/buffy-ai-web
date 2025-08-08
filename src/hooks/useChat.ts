@@ -157,51 +157,18 @@ const loadChatSession = async (sessionId: string, userId?: string) => {
   }
 };
 
-export function useChat(existingSessionId?: string, isGuestMode = false, guestSession?: any) {
+export function useChat(existingSessionId?: string) {
   const { user } = useAuth();
   const [state, dispatch] = useReducer(chatReducer, initialState);
   const [sessionId, setSessionId] = useState(() => existingSessionId || generateSessionId());
   const [abortController, setAbortController] = useState<AbortController | null>(null);
   const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
 
-  // Load existing chat when sessionId changes or load guest messages 
+  // Load existing chat when sessionId changes
   useEffect(() => {
-    console.log('🔍 useChat loading effect:', { 
-      isGuestMode, 
-      hasGuestSession: !!guestSession, 
-      existingSessionId, 
-      userId: user?.id 
-    });
-
-    if (isGuestMode && guestSession) {
-      const guestMessages = guestSession.getGuestMessages();
-      console.log('🔄 Loading guest messages:', {
-        messageCount: guestMessages.length,
-        userMessages: guestMessages.filter((msg: ChatMessage) => msg.from === 'user').length,
-        buffyMessages: guestMessages.filter((msg: ChatMessage) => msg.from === 'buffy').length,
-        messages: guestMessages.map((msg: ChatMessage) => ({ 
-          id: msg.id,
-          from: msg.from, 
-          preview: msg.message.slice(0, 30) + '...',
-          timestamp: msg.timestamp.toISOString()
-        }))
-      });
-      
-      // Always reload guest messages to ensure they're displayed
-      dispatch({ type: 'CLEAR_CHAT' });
-      guestMessages.forEach((message: ChatMessage) => {
-        console.log('➕ Adding guest message to chat state:', {
-          id: message.id,
-          from: message.from,
-          preview: message.message.substring(0, 30) + '...'
-        });
-        dispatch({ type: 'ADD_MESSAGE', payload: { ...message, isLoaded: true } });
-      });
-      
-      console.log('✅ Guest messages loaded into chat state');
-    } else if (!isGuestMode && existingSessionId && user?.id) {
-      console.log('👤 Loading authenticated session:', existingSessionId);
+    if (existingSessionId && user?.id) {
       loadChatSession(existingSessionId, user.id).then(messages => {
+        // Clear current messages and load the existing ones
         dispatch({ type: 'CLEAR_CHAT' });
         messages.forEach(message => {
           dispatch({ type: 'ADD_MESSAGE', payload: message });
@@ -209,44 +176,25 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
         setCurrentChatSessionId(existingSessionId);
       });
     }
-  }, [existingSessionId, user?.id, isGuestMode, guestSession?.guestSession]); // Watch the actual guest session object
+  }, [existingSessionId, user?.id]);
 
   const sendMessage = useCallback(async (message: string) => {
-    if (!message.trim()) return false;
+    if (!message.trim()) return;
 
-    // Check guest mode limitations BEFORE creating/adding the message
-    if (isGuestMode && guestSession) {
-      const canSend = guestSession.canSendMessage();
-      console.log('🔍 Guest limit check before sending:', { canSend });
-      if (!canSend) {
-        console.log('❌ Guest limit reached');
-        return false;
-      }
-    }
+    // Create new abort controller for this request
+    const controller = new AbortController();
+    setAbortController(controller);
 
-    // Create user message
+    // Add user message
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       from: 'user',
       message,
       timestamp: new Date()
     };
-
-    // Handle guest mode storage
-    if (isGuestMode && guestSession) {
-      const added = guestSession.addGuestMessage(userMessage);
-      if (!added) {
-        console.log('❌ Guest message limit reached');
-        return false;
-      }
-    }
-
-    // Only add to display AFTER confirming it's allowed
     dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
 
-    // Create new abort controller for this request
-    const controller = new AbortController();
-    setAbortController(controller);
+    // Always ensure we have a session ID before saving messages
     let sessionIdToUse = currentChatSessionId;
     
     if (!sessionIdToUse && user?.id) {
@@ -272,15 +220,13 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
       }
     }
 
-    // Save user message to database (skip for guest mode)
-    if (!isGuestMode) {
-      console.log('💾 About to save user message, user ID:', user?.id, 'sessionId:', sessionIdToUse);
-      if (user?.id && sessionIdToUse) {
-        const saveResult = await saveMessageToDatabase(userMessage, sessionId, user.id, sessionIdToUse);
-        console.log('💾 User message save result:', saveResult);
-      } else {
-        console.log('❌ No user ID or session ID available for saving message');
-      }
+    // Save user message to database
+    console.log('💾 About to save user message, user ID:', user?.id, 'sessionId:', sessionIdToUse);
+    if (user?.id && sessionIdToUse) {
+      const saveResult = await saveMessageToDatabase(userMessage, sessionId, user.id, sessionIdToUse);
+      console.log('💾 User message save result:', saveResult);
+    } else {
+      console.log('❌ No user ID or session ID available for saving message');
     }
 
     // Start loading and typing
@@ -364,32 +310,23 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
         
         // Stop typing and add BUFFY response
         dispatch({ type: 'STOP_TYPING' });
-        
         const buffyMessage: ChatMessage = {
           id: (Date.now() + 1).toString(),
           from: 'buffy',
           message: displayMessage,
           timestamp: new Date()
         };
-        
         dispatch({ type: 'ADD_MESSAGE', payload: buffyMessage });
 
-        // Handle guest mode storage for BUFFY message
-        if (isGuestMode && guestSession) {
-          guestSession.addGuestMessage(buffyMessage);
-        }
-
-        // Save BUFFY message to database (skip for guest mode)
-        if (!isGuestMode) {
-          const sessionToSave = currentChatSessionId || sessionIdToUse;
-          console.log('💾 About to save BUFFY message, user ID:', user?.id, 'session ID:', sessionToSave);
-          if (user?.id && sessionToSave) {
-            // Always use the current chat session ID for BUFFY messages
-            const buffySaveResult = await saveMessageToDatabase(buffyMessage, sessionToSave, user.id, sessionToSave);
-            console.log('💾 BUFFY message save result:', buffySaveResult);
-          } else {
-            console.log('❌ No user ID or session ID available for saving BUFFY message');
-          }
+        // Save BUFFY message to database
+        const sessionToSave = currentChatSessionId || sessionIdToUse;
+        console.log('💾 About to save BUFFY message, user ID:', user?.id, 'session ID:', sessionToSave);
+        if (user?.id && sessionToSave) {
+          // Always use the current chat session ID for BUFFY messages
+          const buffySaveResult = await saveMessageToDatabase(buffyMessage, sessionToSave, user.id, sessionToSave);
+          console.log('💾 BUFFY message save result:', buffySaveResult);
+        } else {
+          console.log('❌ No user ID or session ID available for saving BUFFY message');
         }
 
         dispatch({ type: 'SET_RETRY_COUNT', payload: 0 });
@@ -442,8 +379,7 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
     };
 
     await attemptSend(state.retryCount);
-    return true;
-  }, [state.messages, state.retryCount, sessionId, user, currentChatSessionId, isGuestMode, guestSession]);
+  }, [state.messages, state.retryCount, sessionId, user, currentChatSessionId]);
 
   const stopGeneration = useCallback(() => {
     if (abortController) {
@@ -503,57 +439,6 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
     }, 100);
   }, [user?.id]);
 
-  // Migration function for guest to user conversion
-  const migrateGuestSession = useCallback(async () => {
-    if (!isGuestMode || !guestSession || !user?.id) return;
-
-    const guestMessages = guestSession.getGuestMessages();
-    if (guestMessages.length === 0) return;
-
-    try {
-      // Create a new chat session for the user
-      const sessionName = `Migrated Chat ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`;
-      
-      const { data: sessionData, error: sessionError } = await supabase
-        .from('chat_sessions')
-        .insert({
-          user_id: user.id,
-          session_name: sessionName
-        })
-        .select()
-        .single();
-
-      if (sessionError) {
-        console.error('❌ Error creating migration session:', sessionError);
-        return;
-      }
-
-      // Save all guest messages to the database
-      for (const message of guestMessages) {
-        await saveMessageToDatabase(message, sessionData.id, user.id, sessionData.id);
-      }
-
-      // Clear guest session from localStorage
-      guestSession.clearGuestSession();
-      
-      // Update current session
-      setCurrentChatSessionId(sessionData.id);
-      setSessionId(sessionData.id);
-
-      console.log('✅ Guest session migrated successfully to session:', sessionData.id);
-      
-    } catch (error) {
-      console.error('❌ Error migrating guest session:', error);
-    }
-  }, [isGuestMode, guestSession, user?.id]);
-
-  // Auto-migrate when user becomes authenticated
-  useEffect(() => {
-    if (user && isGuestMode && guestSession) {
-      migrateGuestSession();
-    }
-  }, [user, isGuestMode, guestSession, migrateGuestSession]);
-
   return {
     ...state,
     sendMessage,
@@ -562,7 +447,6 @@ export function useChat(existingSessionId?: string, isGuestMode = false, guestSe
     stopGeneration,
     sessionId,
     currentChatSessionId,
-    loadChatSession: loadChatSessionWrapper,
-    migrateGuestSession
+    loadChatSession: loadChatSessionWrapper
   };
 }

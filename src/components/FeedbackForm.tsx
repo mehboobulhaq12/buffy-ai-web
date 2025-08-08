@@ -16,6 +16,8 @@ export function FeedbackForm({ onClose }: { onClose?: () => void }) {
   const { profile } = useUserProfile();
   const { user } = useAuth();
 
+  const MAX_FEEDBACK_CHARS = 500;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -32,6 +34,15 @@ export function FeedbackForm({ onClose }: { onClose?: () => void }) {
       toast({
         title: "Error",
         description: "You must be logged in to submit feedback.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (feedback.trim().length > MAX_FEEDBACK_CHARS) {
+      toast({
+        title: "Too long",
+        description: `Please keep feedback under ${MAX_FEEDBACK_CHARS} characters.`,
         variant: "destructive"
       });
       return;
@@ -108,8 +119,12 @@ export function FeedbackForm({ onClose }: { onClose?: () => void }) {
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
             className="min-h-[100px] text-sm resize-none"
+            maxLength={MAX_FEEDBACK_CHARS}
             disabled={isSubmitting}
           />
+          <div className="mt-1 flex justify-end">
+            <span className="text-[10px] text-muted-foreground">{feedback.length}/{MAX_FEEDBACK_CHARS} characters</span>
+          </div>
         </div>
 
         <Button

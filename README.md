@@ -62,14 +62,27 @@ npm run dev
 
 ### Environment Variables
 
-Create a `.env.local` file for development:
+**⚠️ IMPORTANT: Never commit actual environment files to Git!**
 
-```env
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-VITE_N8N_WEBHOOK_URL=your_n8n_webhook_url
-VITE_BASE_URL=/
-```
+1. **Copy the template file:**
+   ```bash
+   # For local development
+   cp .env.example .env.local
+
+   # For production deployment
+   cp .env.example .env.production
+   ```
+
+2. **Update the values in your environment file:**
+   ```env
+   VITE_SUPABASE_URL=your_actual_supabase_url
+   VITE_SUPABASE_ANON_KEY=your_actual_supabase_anon_key
+   VITE_N8N_WEBHOOK_URL=your_actual_n8n_webhook_url
+   VITE_BASE_URL=/  # For development
+   # VITE_BASE_URL=/buffy-ai/  # For production
+   ```
+
+3. **Environment files are ignored by Git** for security reasons
 
 ## 📦 Production Deployment
 

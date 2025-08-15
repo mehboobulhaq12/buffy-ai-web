@@ -1,73 +1,151 @@
-# Welcome to your Lovable project
+# BUFFY AI - Business Validation Chatbot
 
-## Project info
+## 🚀 Project Overview
 
-**URL**: https://lovable.dev/projects/608edfe6-638e-414a-adb0-3ed38f13dbb5
+**BUFFY** is a ruthless startup validator powered by AI - your business idea stress-tester that validates concepts before any toxic investor does. Built by **EFFECT3 Agency** for entrepreneurs who want honest, no-nonsense feedback on their business ideas.
 
-## How can I edit this code?
+**Live Demo**: [https://effect3.agency/buffy-ai](https://effect3.agency/buffy-ai)
 
-There are several ways of editing your application.
+## 🎯 Features
 
-**Use Lovable**
+- **AI-Powered Business Validation**: Get brutally honest feedback on your startup ideas
+- **Warren Buffett-Inspired Persona**: BUFFY channels the investment wisdom of legendary investors
+- **Real-time Chat Interface**: Interactive conversation with intelligent follow-up questions
+- **User Authentication**: Secure login/signup with Supabase
+- **Chat History**: Save and revisit your validation sessions
+- **Responsive Design**: Works seamlessly on desktop and mobile
+- **Export Functionality**: Download your validation sessions
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/608edfe6-638e-414a-adb0-3ed38f13dbb5) and start prompting.
+## 🛠 Tech Stack
 
-Changes made via Lovable will be committed automatically to this repo.
+This project is built with modern web technologies:
 
-**Use your preferred IDE**
+- **Frontend**: React 18 + TypeScript
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS + shadcn/ui components
+- **Backend**: n8n workflow automation
+- **Database**: Supabase (PostgreSQL)
+- **Authentication**: Supabase Auth
+- **Deployment**: Hostinger (Apache)
+- **State Management**: React Query (TanStack Query)
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 🏗 Architecture
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- **Frontend**: React SPA with React Router
+- **Backend**: n8n workflows handling AI processing
+- **Database**: Supabase for user management and chat history
+- **AI Integration**: Connected via n8n webhooks
+- **Hosting**: Deployed as subdirectory on effect3.agency
 
-Follow these steps:
+## 🚀 Development Setup
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### Prerequisites
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+- Node.js 18+ and npm
+- Git
 
-# Step 3: Install the necessary dependencies.
-npm i
+### Installation
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+# Clone the repository
+git clone https://github.com/Effect3-Agency/buffy-ai-web.git
+
+# Navigate to project directory
+cd buffy-ai-web
+
+# Install dependencies
+npm install
+
+# Start development server
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Environment Variables
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Create a `.env.local` file for development:
 
-**Use GitHub Codespaces**
+```env
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+VITE_N8N_WEBHOOK_URL=your_n8n_webhook_url
+VITE_BASE_URL=/
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## 📦 Production Deployment
 
-## What technologies are used for this project?
+### Build for Production
 
-This project is built with:
+```bash
+# Create production build
+npm run build
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+# Preview production build locally
+npm run preview
+```
 
-## How can I deploy this project?
+### Deployment to Hostinger
 
-Simply open [Lovable](https://lovable.dev/projects/608edfe6-638e-414a-adb0-3ed38f13dbb5) and click on Share -> Publish.
+The app is configured for subdirectory deployment at `/buffy-ai/`:
 
-## Can I connect a custom domain to my Lovable project?
+1. Build the project: `npm run build`
+2. Upload `dist/` contents to `/public_html/buffy-ai/`
+3. Ensure `.htaccess` files are properly configured for React Router
 
-Yes, you can!
+## 🔧 Configuration
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+### Subdirectory Deployment
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+The app is configured to run in a subdirectory with:
+- Base path: `/buffy-ai/`
+- React Router basename: `/buffy-ai`
+- Asset paths: Relative to base path
+
+### Environment Configuration
+
+- **Development**: Uses local environment variables
+- **Production**: Uses `.env.production` with production URLs
+
+## 🎨 UI Components
+
+Built with shadcn/ui components including:
+- Custom chat interface
+- Responsive sidebar
+- Authentication forms
+- Toast notifications
+- Loading states
+- Export functionality
+
+## 🔐 Authentication
+
+- Supabase Auth integration
+- Email/password authentication
+- Protected routes
+- Session management
+- User profile management
+
+## 📱 Responsive Design
+
+- Mobile-first approach
+- Collapsible sidebar
+- Touch-friendly interface
+- Optimized for all screen sizes
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/new-feature`
+3. Commit changes: `git commit -am 'Add new feature'`
+4. Push to branch: `git push origin feature/new-feature`
+5. Submit a Pull Request
+
+## 📄 License
+
+This project is proprietary software owned by EFFECT3 Agency.
+
+## 🏢 About EFFECT3
+
+EFFECT3 Agency specializes in AI-powered business solutions and digital transformation. Visit us at [effect3.agency](https://effect3.agency)
+
+## 📞 Support
+
+For support or questions, contact EFFECT3 Agency through our website or GitHub issues.

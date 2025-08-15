@@ -1,0 +1,16 @@
+# This file should be added to your main public_html/.htaccess file
+# (or create a new .htaccess in public_html if one doesn't exist)
+# Add these rules to handle the buffy-ai subdirectory routing
+
+# Handle buffy-ai subdirectory React Router
+RewriteEngine On
+
+# If the request is for the buffy-ai directory and the file/directory doesn't exist,
+# redirect to the buffy-ai index.html
+RewriteCond %{REQUEST_URI} ^/buffy-ai/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^buffy-ai/(.*)$ /buffy-ai/index.html [QSA,L]
+
+# Optional: Redirect /buffy-ai (without trailing slash) to /buffy-ai/
+RewriteRule ^buffy-ai$ /buffy-ai/ [R=301,L]

@@ -1,0 +1,22 @@
+{
+  "name": "BUFFY - Business Validator",
+  "short_name": "BUFFY AI",
+  "description": "Ruthless startup validator powered by AI - your business idea stress-tester",
+  "icons": [
+    {
+      "src": "/buffy-favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/buffy-favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#1a1a1a",
+  "background_color": "#1a1a1a",
+  "display": "standalone",
+  "start_url": "/buffy-ai/",
+  "scope": "/buffy-ai/"
+}

@@ -296,9 +296,9 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
             <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-500 rounded-full opacity-75 blur-sm animate-pulse"></div>
               <div className="relative bg-white rounded-full p-1">
-                <img 
-                  src="/lovable-uploads/229f93e7-0c93-40ef-a741-1843b782abc5.png" 
-                  alt="Buffy Avatar" 
+                <img
+                  src={`${import.meta.env.VITE_BASE_URL || '/'}lovable-uploads/229f93e7-0c93-40ef-a741-1843b782abc5.png`}
+                  alt="Buffy Avatar"
                   className="w-12 h-12 object-cover rounded-full"
                 />
               </div>

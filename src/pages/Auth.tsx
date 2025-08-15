@@ -224,9 +224,9 @@ export default function Auth() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <img 
-            src="/lovable-uploads/430d7ebf-2d61-422c-8fc7-ea5be406255b.png" 
-            alt="Effect3 Logo" 
+          <img
+            src={`${import.meta.env.VITE_BASE_URL || '/'}lovable-uploads/430d7ebf-2d61-422c-8fc7-ea5be406255b.png`}
+            alt="Effect3 Logo"
             className="w-16 h-16 mx-auto mb-4 rounded-full"
           />
           <h1 className="text-2xl font-bold text-foreground">Welcome to EFFECT3</h1>

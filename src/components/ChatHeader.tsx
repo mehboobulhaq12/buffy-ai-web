@@ -24,9 +24,9 @@ export function ChatHeader() {
             rel="noopener noreferrer"
             className="hover-scale inline-block animate-[morph_6s_ease-in-out_infinite] cursor-pointer"
           >
-            <img 
-              src="/lovable-uploads/54577636-8ee8-4a0d-94cc-1d6310e71ee0.png" 
-              alt="Effect3 Logo" 
+            <img
+              src={`${import.meta.env.VITE_BASE_URL || '/'}lovable-uploads/54577636-8ee8-4a0d-94cc-1d6310e71ee0.png`}
+              alt="Effect3 Logo"
               className="h-8 lg:h-12 opacity-80 hover:opacity-100 transition-all duration-300 mx-auto"
             />
           </a>

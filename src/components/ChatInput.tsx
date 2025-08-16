@@ -3,6 +3,7 @@ import { Send, Paperclip, AlertCircle, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useAnalytics } from '@/hooks/useAnalytics';
 
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
@@ -15,6 +16,7 @@ interface ChatInputProps {
 export function ChatInput({ onSendMessage, onStopGeneration, isLoading, error, retryCountdown }: ChatInputProps) {
   const [message, setMessage] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { trackChatMessage, trackFeatureUsage } = useAnalytics();
 
   // Auto-focus when chatbot response completes (isLoading changes from true to false)
   useEffect(() => {
@@ -26,6 +28,10 @@ export function ChatInput({ onSendMessage, onStopGeneration, isLoading, error, r
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (message.trim() && !isLoading) {
+      trackChatMessage('user', {
+        message_length: message.trim().length,
+        is_suggested_question: false
+      });
       onSendMessage(message.trim());
       setMessage('');
     }
@@ -75,7 +81,10 @@ export function ChatInput({ onSendMessage, onStopGeneration, isLoading, error, r
               <Button
                 type="button"
                 size="icon"
-                onClick={onStopGeneration}
+                onClick={() => {
+                  trackFeatureUsage('stop_generation');
+                  onStopGeneration();
+                }}
                 className="bg-destructive hover:bg-destructive/90 text-destructive-foreground transition-all duration-200 hover:shadow-lg hover:shadow-destructive/25 w-8 h-8 lg:w-10 lg:h-10"
               >
                 <Square className="w-4 h-4 lg:w-5 lg:h-5" />

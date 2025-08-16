@@ -6,6 +6,7 @@ import { ChatWindow } from './ChatWindow';
 import { ChatInput } from './ChatInput';
 import { useChat } from '@/hooks/useChat';
 import { useChatHistory } from '@/hooks/useChatHistory';
+import { useAnalytics } from '@/hooks/useAnalytics';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +15,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 
 export function BuffyApp() {
   const { signOut } = useAuth();
+  const { trackAuth, trackChatMessage, trackChatSession, trackFeatureUsage } = useAnalytics();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { sessions, loading, createSession, refreshSessions, deleteSession, updateSessionName } = useChatHistory();
@@ -25,6 +27,8 @@ export function BuffyApp() {
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   const handleNewTest = () => {
+    trackChatSession('started');
+    trackFeatureUsage('new_chat_session');
     clearChat();
     setCurrentSessionId(null); // Reset to create new session
     // Refresh chat history to show any new sessions
@@ -36,6 +40,7 @@ export function BuffyApp() {
 
   const handleChatSelect = (sessionId: string) => {
     console.log('🔄 Switching to chat session:', sessionId);
+    trackFeatureUsage('switch_chat_session', { session_id: sessionId });
     setCurrentSessionId(sessionId);
     // Load the chat session using the loadChatSession function from useChat
     loadChatSession(sessionId);
@@ -43,8 +48,9 @@ export function BuffyApp() {
   };
 
   const handleQuestionClick = (question: string) => {
+    trackChatMessage('user', { message_length: question.length, is_suggested_question: true });
     sendMessage(question);
-    // Refresh chat history after sending the first message  
+    // Refresh chat history after sending the first message
     setTimeout(() => refreshSessions(), 2000);
     setIsMobileSidebarOpen(false);
   };
@@ -62,6 +68,7 @@ export function BuffyApp() {
         variant: "destructive"
       });
     } else {
+      trackAuth('logout');
       navigate('/auth');
     }
     setShowLogoutDialog(false);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/hooks/useAuth';
+import { useAnalytics } from '@/hooks/useAnalytics';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
@@ -14,9 +15,14 @@ import { supabase } from '@/integrations/supabase/client';
 
 export default function Auth() {
   const { signIn, signUp } = useAuth();
+  const { trackPageView, trackAuth, trackError } = useAnalytics();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    trackPageView('auth_page');
+  }, [trackPageView]);
 
   const [signInForm, setSignInForm] = useState({
     email: '',
@@ -77,12 +83,14 @@ export default function Auth() {
       const { error } = await signIn(signInForm.email, signInForm.password);
       
       if (error) {
+        trackError('sign_in_failed', { error_message: error.message });
         toast({
           title: "Sign In Failed",
           description: error.message,
           variant: "destructive"
         });
       } else {
+        trackAuth('login');
         toast({
           title: "Welcome back!",
           description: "You have been signed in successfully."
@@ -90,6 +98,7 @@ export default function Auth() {
         navigate('/');
       }
     } catch (error) {
+      trackError('sign_in_error', { error: String(error) });
       toast({
         title: "Error",
         description: "An unexpected error occurred.",
@@ -160,12 +169,17 @@ export default function Auth() {
       );
       
       if (error) {
+        trackError('sign_up_failed', { error_message: error.message });
         toast({
           title: "Sign Up Failed",
           description: error.message,
           variant: "destructive"
         });
       } else {
+        trackAuth('signup', {
+          country: signUpForm.country,
+          profession: signUpForm.profession
+        });
         toast({
           title: "Account Created!",
           description: "Please check your email to verify your account."
@@ -173,6 +187,7 @@ export default function Auth() {
         navigate('/');
       }
     } catch (error) {
+      trackError('sign_up_error', { error: String(error) });
       toast({
         title: "Error",
         description: "An unexpected error occurred.",

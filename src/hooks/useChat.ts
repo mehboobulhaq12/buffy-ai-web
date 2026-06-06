@@ -55,7 +55,7 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
   }
 }
 
-const WEBHOOK_URL = 'https://n8n.srv909843.hstgr.cloud/webhook/buffy-chatbot';
+const WEBHOOK_URL = import.meta.env.VITE_N8N_WEBHOOK_URL || 'https://n8n.srv1045058.hstgr.cloud/webhook/buffy-chatbot';
 const MAX_RETRIES = 3;
 
 // Save message to database

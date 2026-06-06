@@ -297,7 +297,7 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
               <div className="absolute inset-0 bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-500 rounded-full opacity-75 blur-sm animate-pulse"></div>
               <div className="relative bg-white rounded-full p-1">
                 <img
-                  src={`${import.meta.env.VITE_BASE_URL || '/'}lovable-uploads/229f93e7-0c93-40ef-a741-1843b782abc5.png`}
+                  src={`${import.meta.env.BASE_URL}buffy-avatar.png`}
                   alt="Buffy Avatar"
                   className="w-12 h-12 object-cover rounded-full"
                 />
@@ -350,7 +350,7 @@ export function Sidebar({ onNewTest, onExport, onChatSelect, onLogout, sessions,
             <div className="font-mono">
               Powered by{' '}
               <a 
-                href="https://effect3.agency" 
+                href="https://theeffect3.com"
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="text-primary hover:underline cursor-pointer"

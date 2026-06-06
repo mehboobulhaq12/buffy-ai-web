@@ -240,9 +240,9 @@ export default function Auth() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <img
-            src={`${import.meta.env.VITE_BASE_URL || '/'}lovable-uploads/430d7ebf-2d61-422c-8fc7-ea5be406255b.png`}
+            src={`${import.meta.env.BASE_URL}effect3-logo.png`}
             alt="Effect3 Logo"
-            className="w-16 h-16 mx-auto mb-4 rounded-full"
+            className="h-10 mx-auto mb-4"
           />
           <h1 className="text-2xl font-bold text-foreground">Welcome to EFFECT3</h1>
           <p className="text-muted-foreground">Your Business Validation Agent</p>

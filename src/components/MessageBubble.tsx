@@ -17,7 +17,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
             <TooltipTrigger>
               <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-full overflow-hidden flex-shrink-0 glow-effect">
                <img
-                 src={`${import.meta.env.VITE_BASE_URL || '/'}lovable-uploads/af45159b-a337-41be-a22b-81113187d29a.png`}
+                 src={`${import.meta.env.BASE_URL}buffy-avatar.png`}
                  alt="BUFFY Avatar"
                  className="w-full h-full object-cover"
                />
@@ -59,7 +59,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
           <TooltipTrigger>
             <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-full overflow-hidden flex-shrink-0 glow-effect pulse-glow">
                <img
-                 src={`${import.meta.env.VITE_BASE_URL || '/'}lovable-uploads/af45159b-a337-41be-a22b-81113187d29a.png`}
+                 src={`${import.meta.env.BASE_URL}buffy-avatar.png`}
                  alt="BUFFY Avatar"
                  className="w-full h-full object-cover"
                />
